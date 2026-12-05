@@ -1,0 +1,3215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#14161A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BooM" />
+  <title>BooM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #14161A;
+      --surface: #1E2128;
+      --surface-elevated: #252932;
+      --surface-alt: #2E333E;
+      --border: #323742;
+      --border-strong: #434A58;
+      --text: #F1F5F9;
+      --text-secondary: #E2E8F0;
+      --muted: #94A3B8;
+      --primary: #2D88FF;
+      --primary-soft-bg: #192C47;
+      --primary-soft-border: #2D88FF;
+      --primary-soft-text: #7AB8FF;
+      --avatar-bg: #223552;
+      --danger-bg: #3F161B;
+      --danger-text: #FF8A80;
+      --fire-bg: rgba(255, 107, 0, 0.14);
+      --fire-border: rgba(255, 107, 0, 0.34);
+      --fire-text: #FF8A50;
+      --fire-active-bg: #FF5722;
+      --fire-active-border: #FF8A50;
+      --star-gold: #FBBF24;
+      --rating-badge-bg: rgba(245, 158, 11, 0.18);
+      --rating-badge-border: rgba(251, 191, 36, 0.45);
+      --rating-badge-text: #FCD34D;
+    }
+
+    body.light-theme {
+      --bg: #EEF2F6;
+      --surface: #FFFFFF;
+      --surface-elevated: #F8FAFC;
+      --surface-alt: #F1F5F9;
+      --border: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text: #0F172A;
+      --text-secondary: #1E293B;
+      --muted: #64748B;
+      --primary: #2563EB;
+      --primary-soft-bg: #EFF6FF;
+      --primary-soft-border: #BFDBFE;
+      --primary-soft-text: #1D4ED8;
+      --avatar-bg: #DBEAFE;
+      --danger-bg: #FEE2E2;
+      --danger-text: #DC2626;
+      --fire-bg: rgba(255, 107, 0, 0.11);
+      --fire-border: rgba(255, 107, 0, 0.28);
+      --fire-text: #EA580C;
+      --fire-active-bg: #FF5722;
+      --fire-active-border: #FF7043;
+      --star-gold: #F59E0B;
+      --rating-badge-bg: #FEF3C7;
+      --rating-badge-border: #FCD34D;
+      --rating-badge-text: #B45309;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', 'Noto Sans Sinhala', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: inherit;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .app-shell {
+      max-width: 640px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    .center-loader {
+      flex: 1;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3.5px solid var(--border-strong);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .spinner-sm {
+      width: 18px;
+      height: 18px;
+      border-width: 2.5px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Auth & OTP Views */
+    .auth-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-top-lang {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .brand-title {
+      font-size: 30px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .brand-subtitle {
+      font-size: 14px;
+      text-align: center;
+      color: var(--muted);
+      margin: 6px 0 20px;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text);
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .field-input:focus {
+      border-color: var(--primary);
+    }
+
+    .otp-input {
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 8px;
+    }
+
+    .otp-info-box {
+      background: var(--primary-soft-bg);
+      border: 1px solid var(--primary-soft-border);
+      color: var(--primary-soft-text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 13px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 11px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+
+    .link-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 6px;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .muted-link-btn {
+      width: 100%;
+      margin-top: 6px;
+      padding: 4px;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* Top Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-chip {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--primary-soft-bg);
+      border: 1px solid var(--primary-soft-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      user-select: none;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+      margin: 0;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-top-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .icon-top-btn.active {
+      background: var(--primary-soft-bg);
+      border-color: var(--primary);
+    }
+
+    .lang-btn {
+      background: var(--primary-soft-bg);
+      border: 1px solid var(--primary-soft-border);
+      color: var(--primary-soft-text);
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .toast-strip {
+      background: var(--primary-soft-bg);
+      border-bottom: 1px solid var(--primary-soft-border);
+      color: var(--primary-soft-text);
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Main Content & Bottom Bar */
+    .main-scroll {
+      flex: 1;
+      padding-bottom: 84px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      margin: 10px 12px 2px;
+      padding: 0 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 9px 8px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .create-box {
+      margin: 10px 12px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .create-top-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quick-post-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      resize: none;
+      max-height: 80px;
+      outline: none;
+    }
+
+    .post-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+
+    /* Feed Card */
+    .post-card {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 15px;
+      margin-bottom: 10px;
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 11px;
+      gap: 8px;
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .author-btn {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px 7px;
+      border-radius: 9px;
+      background: var(--rating-badge-bg);
+      border: 1px solid var(--rating-badge-border);
+      color: var(--rating-badge-text);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .rating-star-glyph {
+      color: var(--star-gold);
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .author-meta {
+      min-width: 0;
+    }
+
+    .full-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sub-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .follow-mini-btn {
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .follow-mini-btn.following {
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .delete-mini-btn {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+
+    .caption-text {
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+      margin: 0 0 11px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .media-frame {
+      margin: 0 -15px 12px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      display: block;
+      width: calc(100% + 30px);
+    }
+
+    .media-frame img {
+      display: block;
+      width: 100%;
+      max-height: 520px;
+      object-fit: cover;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .footer-action-btn {
+      background: var(--surface-elevated);
+      color: var(--muted);
+      padding: 7px 11px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .rating-wrap {
+      position: relative;
+    }
+
+    .footer-action-btn.rated {
+      background: var(--rating-badge-bg);
+      border: 1px solid var(--rating-badge-border);
+      color: var(--rating-badge-text);
+    }
+
+    .star-popup {
+      position: absolute;
+      bottom: 42px;
+      left: 0;
+      background: var(--surface-elevated);
+      border: 1.5px solid var(--star-gold);
+      border-radius: 15px;
+      padding: 6px 10px;
+      z-index: 30;
+      min-width: 168px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .star-popup-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .star-choice {
+      font-size: 20px;
+      font-weight: 900;
+      padding: 1px 2px;
+      transition: transform 0.14s ease;
+    }
+
+    .star-choice:hover {
+      transform: scale(1.22);
+    }
+
+    .star-popup-count {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    /* Flame Like Button */
+    .fire-like-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 18px;
+      background: var(--fire-bg);
+      border: 1px solid var(--fire-border);
+      color: var(--fire-text);
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+
+    .fire-like-btn:active {
+      transform: scale(0.93);
+    }
+
+    .fire-like-btn.liked {
+      background: var(--fire-active-bg);
+      border-color: var(--fire-active-border);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(255, 87, 34, 0.42);
+    }
+
+    .flame-svg {
+      width: 22px;
+      height: 22px;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .fire-like-btn.liked .flame-svg {
+      transform: scale(1.16);
+    }
+
+    /* Bottom Navigation */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .tab-btn.active {
+      background: var(--primary-soft-bg);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .center-plus-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 2px solid var(--surface);
+      color: #FFFFFF;
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+      flex-shrink: 0;
+    }
+
+    /* Profile */
+    .profile-wrap {
+      padding: 12px;
+    }
+
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+    }
+
+    .large-avatar {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 16px;
+      flex-shrink: 0;
+    }
+
+    .stats-row {
+      flex: 1;
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .social-bar {
+      display: flex;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      gap: 4px;
+    }
+
+    .social-bar-btn {
+      flex: 1;
+      padding: 9px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .social-bar-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .user-row-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 12px 0 8px;
+      color: var(--text);
+    }
+
+    .empty-card {
+      margin: 14px 12px;
+      padding: 28px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      text-align: center;
+    }
+
+    .load-more-btn {
+      width: calc(100% - 24px);
+      margin: 6px 12px 20px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--primary-soft-text);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* Modals & Lightbox */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-fullscreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .modal-body-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .settings-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .choice-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .choice-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .logout-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      font-weight: 700;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+
+    /* Comments */
+    .comment-block {
+      margin-bottom: 14px;
+    }
+
+    .comment-main-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .comment-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--avatar-bg);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .comment-bubble {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+    }
+
+    .comment-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+      padding-left: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .emoji-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      padding-left: 4px;
+    }
+
+    .emoji-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .emoji-chip.active {
+      background: var(--primary-soft-bg);
+      border-color: var(--primary);
+      color: var(--primary-soft-text);
+    }
+
+    .replies-box {
+      margin-top: 6px;
+      padding: 6px 0 6px 10px;
+      border-left: 2px solid var(--primary);
+      background: var(--surface);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .comment-bottom-bar {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px;
+    }
+
+    .quick-emojis {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+
+    .comment-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .comment-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 4px 10px 4px 14px;
+    }
+
+    .comment-pill input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      padding: 5px 0;
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.94);
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+    }
+
+    .lightbox img {
+      flex: 1;
+      width: 100%;
+      object-fit: contain;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <div class="center-loader"><div class="spinner"></div></div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://otpghzltcctvbqpcalwk.supabase.co';
+    const SUPABASE_ANON_KEY =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im90cGdoemx0Y2N0dmJxcGNhbHdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDQ2MzksImV4cCI6MjExMTI4MDYzOX0.nSc8Unyqy0C7_hWCQh2hHnBOC7HuI_aDkk4SxKsy-g0';
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const POST_IMAGES_BUCKET = 'Media';
+    const PAGE_SIZE = 10;
+    const REPLY_PREFIX = '__REPLY_TO__:';
+    const FILTER_ORDER = ['all', 'following', 'popular'];
+
+    const COMMENT_REACTIONS = [
+      { key: 'like', emoji: '👍' },
+      { key: 'heart', emoji: '❤️' },
+      { key: 'haha', emoji: '😂' },
+      { key: 'sad', emoji: '😢' },
+    ];
+
+    const QUICK_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
+
+    const TRANSLATIONS = {
+      en: {
+        appName: 'BooM',
+        signInTitle: 'Sign in to your account',
+        signUpTitle: 'Create a new account',
+        recoveryTitle: 'Recover your BooM password',
+        fullNamePh: 'Full Name (e.g. Kasun Perera)',
+        usernamePh: 'Username (e.g. kasun_p)',
+        emailPh: 'Email Address',
+        passwordPh: 'Password (min. 6 characters)',
+        newPasswordPh: 'New Password (min. 6 characters)',
+        otpPh: '6-digit BooM code',
+        sendCodeBtn: 'Send BooM Code',
+        verifyCreateBtn: 'Verify Code & Create Account',
+        resendCodeBtn: 'Resend BooM Code',
+        changeEmailBtn: 'Change Email',
+        forgotPasswordLink: 'Forgot password? Reset with BooM Code',
+        verifyRecoveryBtn: 'Verify Code & Update Password',
+        backToSignInBtn: 'Back to Sign In',
+        otpSentInfo: '6-digit BooM verification code sent to',
+        otpVerifiedSignIn: 'Account verified! Please sign in with your email and password.',
+        passwordResetSuccess: 'Password updated! You can now sign in with your new password.',
+        pleaseWait: 'Please wait...',
+        signInBtn: 'Sign In',
+        noAccountSwitch: "Don't have an account? Sign Up",
+        haveAccountSwitch: 'Already have an account? Sign In',
+        missingFieldsTitle: 'Missing Fields',
+        missingFieldsMsg: 'Please enter required details.',
+        logOut: 'Log Out',
+        settingsBtn: '⚙️',
+        settingsTitle: 'Settings',
+        themeSection: 'Appearance',
+        currentThemeLabel: 'Theme Mode',
+        lightModeBtn: '☀️ Light',
+        darkModeBtn: '🌙 Dark',
+        languageSection: 'Language',
+        currentLangLabel: 'Current Language: English',
+        usersSectionTitle: 'Users',
+        accountSection: 'Account',
+        signedInAs: 'Signed in as',
+        followingSummaryLabel: 'Following count',
+        openProfileBtn: '👤 Open Profile & Bio',
+        refreshDataBtn: '🔄 Refresh App Data',
+        homeTab: '🏠 Home',
+        profileTab: '👤 Profile',
+        postPlaceholder: "What's on your mind?",
+        postBtn: 'Post',
+        newPostTitle: 'Create Post',
+        emptyPostMsg: 'Please write a caption or choose a photo first.',
+        addPhotoBtn: '🖼️ Choose Photo',
+        changePhotoBtn: '🖼️ Change Photo',
+        searchPlaceholder: 'Search users or posts...',
+        noSearchMatches: 'No matching posts or users found.',
+        clearSearchBtnLabel: 'Clear Search',
+        followers: 'Followers',
+        following: 'Following',
+        followBtn: '+ Follow',
+        followingBtn: 'Following',
+        noOtherUsers: 'No other users found yet.',
+        noFollowersList: 'No followers yet.',
+        noFollowingList: 'Not following anyone yet.',
+        likes: 'Likes',
+        rateBtn: 'Rate',
+        ratingSingular: 'rating',
+        ratingPlural: 'ratings',
+        noPostsYet: 'No posts yet. Be the first to post!',
+        noFollowingPostsYet: 'No posts from people you follow yet.',
+        loadMoreBtn: 'Load More Posts',
+        loadingMoreBtn: 'Loading...',
+        endOfFeedText: "You're all caught up",
+        postsStat: 'Posts',
+        followersStat: 'Followers',
+        followingStat: 'Following',
+        editProfile: 'Edit Profile',
+        noBioYet: 'No bio added yet.',
+        bioPlaceholder: 'Write a short bio...',
+        saveBtn: 'Save',
+        cancelBtn: 'Cancel',
+        savingBtn: 'Saving...',
+        profileUpdatedMsg: 'Your profile changes have been saved.',
+        postDeletedToast: 'Post deleted.',
+        replySentToast: 'Reply posted.',
+        commentSentToast: 'Comment posted.',
+        myPosts: 'My Posts',
+        userFallback: 'User',
+        langToggleLabel: 'සිංහල',
+        deleteBtn: 'Delete',
+        deletePostMsg: 'Permanently delete this post?',
+        deleteCommentMsg: 'Delete this comment?',
+        commentsTitle: 'Comments',
+        closeBtn: 'Close',
+        replyBtn: 'Reply',
+        viewReply: 'View',
+        hideReply: 'Hide',
+        replySingular: 'reply',
+        replyPlural: 'replies',
+        replyingToLabel: 'Replying to',
+        replyPlaceholder: 'Write a reply...',
+        commentAsPrefix: 'Comment as',
+        sendBtn: 'Send',
+        noCommentsYet: 'No comments yet. Start the conversation!',
+        userProfileTitle: 'User Profile',
+        userPostsSection: 'Posts',
+        noUserPostsYet: 'This user has not posted anything yet.',
+        yourAccountBadge: 'Your Account',
+        filterAll: 'All',
+        filterFollowing: 'Following',
+        filterPopular: 'Popular',
+      },
+      si: {
+        appName: 'BooM',
+        signInTitle: 'ඔබේ ගිණුමට පිවිසෙන්න',
+        signUpTitle: 'නව ගිණුමක් සාදන්න',
+        recoveryTitle: 'BooM මුරපදය යළි සකසන්න',
+        fullNamePh: 'සම්පූර්ණ නම (උදා: Kasun Perera)',
+        usernamePh: 'පරිශීලක නාමය (උදා: kasun_p)',
+        emailPh: 'ඊමේල් ලිපිනය',
+        passwordPh: 'මුරපදය (අවම අකුරු 6ක්)',
+        newPasswordPh: 'නව මුරපදය (අවම අකුරු 6ක්)',
+        otpPh: 'ඉලක්කම් 6ක BooM Code එක',
+        sendCodeBtn: 'BooM Code එක යවන්න',
+        verifyCreateBtn: 'Code තහවුරු කර ගිණුම සාදන්න',
+        resendCodeBtn: 'BooM Code නැවත යවන්න',
+        changeEmailBtn: 'Email වෙනස් කරන්න',
+        forgotPasswordLink: 'මුරපදය අමතකද? BooM Code එකෙන් Reset කරන්න',
+        verifyRecoveryBtn: 'Code තහවුරු කර මුරපදය වෙනස් කරන්න',
+        backToSignInBtn: 'Sign In පිටුවට යන්න',
+        otpSentInfo: 'ඉලක්කම් 6ක BooM verification code එක යවන ලදී:',
+        otpVerifiedSignIn: 'ගිණුම තහවුරු වුණා! දැන් ඔබේ Email සහ Password ඇතුළත් කර Sign In වන්න.',
+        passwordResetSuccess: 'මුරපදය සාර්ථකව වෙනස් වුණා! දැන් අලුත් Password එකෙන් Sign In වන්න.',
+        pleaseWait: 'රැඳී සිටින්න...',
+        signInBtn: 'පිවිසෙන්න',
+        noAccountSwitch: 'ගිණුමක් නැද්ද? Sign Up වන්න',
+        haveAccountSwitch: 'දැනටමත් ගිණුමක් තිබේද? පිවිසෙන්න',
+        missingFieldsTitle: 'තොරතුරු අඩුයි',
+        missingFieldsMsg: 'කරුණාකර අවශ්‍ය තොරතුරු සම්පූර්ණ කරන්න.',
+        logOut: 'ඉවත් වන්න',
+        settingsBtn: '⚙️',
+        settingsTitle: 'Settings',
+        themeSection: 'පෙනුම (Theme)',
+        currentThemeLabel: 'Theme Mode',
+        lightModeBtn: '☀️ Light',
+        darkModeBtn: '🌙 Dark',
+        languageSection: 'භාෂාව (Language)',
+        currentLangLabel: 'දැනට තෝරා ඇති භාෂාව: සිංහල',
+        usersSectionTitle: 'Users',
+        accountSection: 'ගිණුම (Account)',
+        signedInAs: 'පිවිස සිටින Email එක',
+        followingSummaryLabel: 'Follow කරන පිරිස',
+        openProfileBtn: '👤 ප්‍රොෆයිලය සහ Bio බලන්න',
+        refreshDataBtn: '🔄 Data Refresh කරන්න',
+        homeTab: '🏠 මුල් පිටුව',
+        profileTab: '👤 ප්‍රොෆයිලය',
+        postPlaceholder: 'ඔබට හිතෙන දේ ලියන්න...',
+        postBtn: 'පළ කරන්න',
+        newPostTitle: 'අලුත් Post එකක්',
+        emptyPostMsg: 'කරුණාකර caption එකක් ලියන්න හෝ photo එකක් තෝරන්න.',
+        addPhotoBtn: '🖼️ Photo එකක් තෝරන්න',
+        changePhotoBtn: '🖼️ Photo එක වෙනස් කරන්න',
+        searchPlaceholder: 'Users හෝ posts සොයන්න...',
+        noSearchMatches: 'ගැළපෙන posts හෝ users හමු නොවීය.',
+        clearSearchBtnLabel: 'Search මකන්න',
+        followers: 'Followers',
+        following: 'Following',
+        followBtn: '+ Follow',
+        followingBtn: 'Following',
+        noOtherUsers: 'තවම වෙනත් users නැත.',
+        noFollowersList: 'තවම followers නැත.',
+        noFollowingList: 'තවම කිසිවෙකු follow කර නැත.',
+        likes: 'Likes',
+        rateBtn: 'Rate',
+        ratingSingular: 'rating',
+        ratingPlural: 'ratings',
+        noPostsYet: 'තවම posts නැහැ. පළමු post එක ඔබ දාන්න!',
+        noFollowingPostsYet: 'ඔබ follow කරන අයගේ posts තවම නැහැ.',
+        loadMoreBtn: 'තවත් Posts බලන්න',
+        loadingMoreBtn: 'Load වෙමින්...',
+        endOfFeedText: 'සියලු posts බලා අවසන්',
+        postsStat: 'Posts',
+        followersStat: 'Followers',
+        followingStat: 'Following',
+        editProfile: 'Edit Profile',
+        noBioYet: 'තවම Bio එකක් එක් කර නැත.',
+        bioPlaceholder: 'ඔබ ගැන කෙටියෙන් ලියන්න...',
+        saveBtn: 'Save',
+        cancelBtn: 'Cancel',
+        savingBtn: 'Save වෙමින්...',
+        profileUpdatedMsg: 'ඔබේ profile වෙනස්කම් සාර්ථකව save විය.',
+        postDeletedToast: 'Post එක මකන ලදී.',
+        replySentToast: 'Reply එක යවන ලදී.',
+        commentSentToast: 'Comment එක යවන ලදී.',
+        myPosts: 'මගේ Posts',
+        userFallback: 'User',
+        langToggleLabel: 'English',
+        deleteBtn: 'මකන්න',
+        deletePostMsg: 'මෙම post එක සම්පූර්ණයෙන්ම මකා දැමීමට ඔබට විශ්වාසද?',
+        deleteCommentMsg: 'මෙම comment එක මකා දැමීමට ඔබට විශ්වාසද?',
+        commentsTitle: 'Comments',
+        closeBtn: 'වසන්න',
+        replyBtn: 'Reply',
+        viewReply: 'බලන්න',
+        hideReply: 'සඟවන්න',
+        replySingular: 'reply',
+        replyPlural: 'replies',
+        replyingToLabel: 'Reply කරමින්:',
+        replyPlaceholder: 'Reply එකක් ලියන්න...',
+        commentAsPrefix: 'Comment as',
+        sendBtn: 'යවන්න',
+        noCommentsYet: 'තවම comments නැහැ. පළමු comment එක ඔබ ලියන්න!',
+        userProfileTitle: 'පරිශීලක ප්‍රොෆයිලය',
+        userPostsSection: 'Posts',
+        noUserPostsYet: 'මෙම පරිශීලකයා තවම posts දමා නැහැ.',
+        yourAccountBadge: 'ඔබේ ගිණුම',
+        filterAll: 'සියල්ල',
+        filterFollowing: 'Follow කරන අය',
+        filterPopular: 'ජනප්‍රිය',
+      },
+    };    const state = {
+      session: null,
+      loading: true,
+      lang: localStorage.getItem('boom_lang') || 'en',
+      themeMode: localStorage.getItem('boom_theme') || 'dark',
+      activeTab: 'home',
+
+      // Auth & Custom 6-Digit BooM OTP Flow
+      authMode: 'signin', // 'signin' | 'signup' | 'recovery'
+      otpStep: 'form', // 'form' | 'verify'
+      authNotice: '',
+      authEmail: '',
+      authPassword: '',
+      authUsername: '',
+      authFullName: '',
+      otpCode: '',
+      authSubmitting: false,
+
+      // App Data
+      followingIds: [],
+      followerIds: [],
+      otherUsers: [],
+      currentUserProfile: null,
+      ratingsByPost: {},
+      openRatingPostId: null,
+      statusBanner: '',
+
+      // Feed
+      posts: [],
+      quickCaption: '',
+      quickPosting: false,
+      refreshingFeed: false,
+      loadingMore: false,
+      hasMorePosts: true,
+      feedFilter: 'all',
+      filterPickerOpen: false,
+      searchOpen: false,
+      searchQuery: '',
+
+      // Composer Modal
+      composerOpen: false,
+      modalCaption: '',
+      modalImageFile: null,
+      modalImagePreviewUrl: '',
+      modalPosting: false,
+
+      // Lightbox
+      previewImageUrl: null,
+
+      // User Profile Modal
+      selectedUserId: null,
+      selectedUserProfile: null,
+      selectedUserPosts: [],
+      selectedUserFollowersCount: 0,
+      selectedUserFollowingCount: 0,
+      loadingUserProfile: false,
+
+      // Settings Modal
+      settingsOpen: false,
+
+      // Comments Modal
+      activeCommentPost: null,
+      commentsList: [],
+      loadingComments: false,
+      commentText: '',
+      sendingComment: false,
+      replyingToComment: null,
+      commentReactions: {},
+      expandedReplyParents: {},
+
+      // Profile Tab
+      profileData: null,
+      myPosts: [],
+      followersList: [],
+      followingList: [],
+      socialBarTab: 'followers',
+      editingProfile: false,
+      editName: '',
+      editBio: '',
+      savingProfile: false,
+    };
+
+    function t() {
+      return TRANSLATIONS[state.lang] || TRANSLATIONS.en;
+    }
+
+    function applyThemeClass() {
+      if (state.themeMode === 'light') {
+        document.body.classList.add('light-theme');
+      } else {
+        document.body.classList.remove('light-theme');
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function getFilterIcon(filterKey) {
+      if (filterKey === 'following') return '👥';
+      if (filterKey === 'popular') return '🔥';
+      return '⚡';
+    }
+
+    function getAvatarInitial(profileOrName, fallback = 'U') {
+      if (typeof profileOrName === 'string') {
+        const clean = profileOrName.trim();
+        return clean ? clean[0].toUpperCase() : fallback;
+      }
+      const source =
+        profileOrName?.full_name?.trim() ||
+        profileOrName?.username?.trim() ||
+        '';
+      return source ? source[0].toUpperCase() : fallback;
+    }
+
+    function encodeCommentContent(text, replyTarget) {
+      const clean = text.trim();
+      if (!replyTarget || !replyTarget.id) return clean;
+      const meta = JSON.stringify({
+        parentId: replyTarget.id,
+        username: replyTarget.username || 'user',
+      });
+      return `${REPLY_PREFIX}${meta}::${clean}`;
+    }
+
+    function decodeCommentContent(rawContent) {
+      if (typeof rawContent !== 'string' || !rawContent.startsWith(REPLY_PREFIX)) {
+        return { parentId: null, replyToUsername: null, body: rawContent || '' };
+      }
+      const afterPrefix = rawContent.slice(REPLY_PREFIX.length);
+      const splitIdx = afterPrefix.indexOf('::');
+      if (splitIdx === -1) {
+        return { parentId: null, replyToUsername: null, body: rawContent };
+      }
+      const metaJson = afterPrefix.slice(0, splitIdx);
+      const body = afterPrefix.slice(splitIdx + 2);
+      try {
+        const parsed = JSON.parse(metaJson);
+        return {
+          parentId: parsed.parentId || null,
+          replyToUsername: parsed.username || null,
+          body,
+        };
+      } catch (_e) {
+        return { parentId: null, replyToUsername: null, body: rawContent };
+      }
+    }
+
+    function buildReactionMapFromRows(rows, currentUserId) {
+      const map = {};
+      for (const row of rows || []) {
+        const cid = row.comment_id;
+        const rKey = row.reaction_key;
+        if (!cid || !rKey) continue;
+        if (!map[cid]) {
+          map[cid] = { selectedKey: null, counts: {} };
+        }
+        map[cid].counts[rKey] = (map[cid].counts[rKey] || 0) + 1;
+        if (row.user_id === currentUserId) {
+          map[cid].selectedKey = rKey;
+        }
+      }
+      return map;
+    }
+
+    function toggleLikeInPostsList(postsList, postId, userId) {
+      return postsList.map((post) => {
+        if (post.id !== postId) return post;
+        const currentLikes = Array.isArray(post.likes) ? post.likes : [];
+        const exists = currentLikes.some((l) => l.user_id === userId);
+        const nextLikes = exists
+          ? currentLikes.filter((l) => l.user_id !== userId)
+          : [...currentLikes, { user_id: userId }];
+        return { ...post, likes: nextLikes };
+      });
+    }
+
+    function adjustCommentCountInPostsList(postsList, postId, delta) {
+      return postsList.map((post) => {
+        if (post.id !== postId) return post;
+        const currentComments = Array.isArray(post.comments) ? post.comments : [];
+        if (delta > 0) {
+          const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          return { ...post, comments: [...currentComments, { id: tempId }] };
+        }
+        if (delta < 0 && currentComments.length > 0) {
+          return { ...post, comments: currentComments.slice(0, -1) };
+        }
+        return post;
+      });
+    }
+
+    function computeRatingStats(ratingsArray) {
+      const list = Array.isArray(ratingsArray) ? ratingsArray : [];
+      if (list.length === 0) return { avg: 0, percent: 0, count: 0 };
+      const sum = list.reduce((acc, item) => acc + (Number(item.rating) || 0), 0);
+      const avg = sum / list.length;
+      const percent = Math.max(0, Math.min(100, Math.round((avg / 5) * 100)));
+      return { avg, percent, count: list.length };
+    }
+
+    function applyRatingToList(ratingsArray, userId, starValueOrNull) {
+      const list = Array.isArray(ratingsArray) ? ratingsArray : [];
+      const withoutUser = list.filter((r) => r.user_id !== userId);
+      if (!starValueOrNull) return withoutUser;
+      return [...withoutUser, { user_id: userId, rating: starValueOrNull }];
+    }
+
+    function formatActivityTime(isoString) {
+      if (!isoString) return '';
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return '';
+      const diffSec = Math.floor((Date.now() - date.getTime()) / 1000);
+      if (diffSec < 45) return state.lang === 'si' ? 'දැන්ම' : 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h`;
+      return date.toLocaleString(state.lang === 'si' ? 'si-LK' : 'en-GB', {
+        month: 'short',
+        day: 'numeric',
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      state.statusBanner = msg;
+      render();
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        state.statusBanner = '';
+        render();
+      }, 2400);
+    }
+
+    function renderFlameSvg(isLiked) {
+      const stroke = isLiked ? 'none' : 'currentColor';
+      const outerFill = isLiked ? '#E6192E' : 'none';
+      const midFill = isLiked ? '#FF6B00' : 'none';
+      const innerFill = isLiked ? '#FFC300' : 'none';
+      const coreFill = isLiked ? '#FFFFFF' : 'none';
+
+      return `
+        <svg class="flame-svg" viewBox="0 0 28 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.5 14C4.2 13.5 2.5 16.5 3.6 20.2C4.3 22.5 6.4 24 8.5 24" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" fill="${isLiked ? '#E6192E' : 'none'}"/>
+          <path d="M20.5 13C23.8 12.5 25.5 15.8 24.4 19.6C23.7 22 21.6 23.6 19.5 23.8" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round" fill="${isLiked ? '#E6192E' : 'none'}"/>
+          <path d="M14 3C14 3 6.5 9.5 6.5 19.2C6.5 24.6 9.8 28.5 14 28.5C18.2 28.5 21.5 24.6 21.5 19.2C21.5 13.5 17.5 9.5 16.5 6.5C15.5 8.5 14 3 14 3Z" fill="${outerFill}" stroke="${stroke}" stroke-width="1.7" stroke-linejoin="round"/>
+          <path d="M14 10.5C14 10.5 9.2 15.2 9.2 21.2C9.2 25.2 11.4 28 14 28C16.6 28 18.8 25.2 18.8 21.2C18.8 17 16 14 14 10.5Z" fill="${midFill}" stroke="${stroke}" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M14 16.5C14 16.5 11.2 19.6 11.2 23.2C11.2 25.8 12.5 27.6 14 27.6C15.5 27.6 16.8 25.8 16.8 23.2C16.8 20.5 15.2 18.5 14 16.5Z" fill="${innerFill}" stroke="${stroke}" stroke-width="1.2"/>
+          ${isLiked ? `<ellipse cx="14" cy="24.5" rx="1.8" ry="2.6" fill="${coreFill}"/>` : ''}
+        </svg>
+      `;
+    }
+
+    // --- CUSTOM 6-DIGIT BOOM OTP EDGE FUNCTION CALLS ---
+    async function invokeBoomOtp(payloadObj) {
+      const { data, error } = await sb.functions.invoke('boom-otp', {
+        body: payloadObj,
+      });
+      if (error) {
+        throw new Error(error.message || 'Edge function error');
+      }
+      if (data && data.error) {
+        throw new Error(data.error);
+      }
+      return data;
+    }
+
+    async function handleSignInSubmit(e) {
+      e.preventDefault();
+      const email = state.authEmail.trim();
+      const password = state.authPassword;
+      if (!email || !password) {
+        alert(`${t().missingFieldsTitle}: ${t().missingFieldsMsg}`);
+        return;
+      }
+      state.authSubmitting = true;
+      state.authNotice = '';
+      render();
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      state.authSubmitting = false;
+      if (error) {
+        alert(error.message);
+      }
+      render();
+    }
+
+    async function handleSendSignupCode(e) {
+      e.preventDefault();
+      const email = state.authEmail.trim().toLowerCase();
+      const password = state.authPassword;
+      const username = state.authUsername.trim().toLowerCase();
+      const fullName = state.authFullName.trim();
+
+      if (!email || !password || password.length < 6) {
+        alert(`${t().missingFieldsTitle}: ${t().missingFieldsMsg}`);
+        return;
+      }
+      if (!username) {
+        alert(`${t().missingFieldsTitle}: ${t().usernamePh}`);
+        return;
+      }
+
+      state.authSubmitting = true;
+      state.authNotice = '';
+      render();
+
+      try {
+        await invokeBoomOtp({
+          action: 'send_code',
+          purpose: 'signup',
+          email,
+          username,
+          fullName: fullName || username,
+        });
+        state.otpStep = 'verify';
+        state.otpCode = '';
+        state.authNotice = `${t().otpSentInfo} ${email}`;
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        state.authSubmitting = false;
+        render();
+      }
+    }
+
+    async function handleVerifySignupCode(e) {
+      e.preventDefault();
+      const email = state.authEmail.trim().toLowerCase();
+      const code = state.otpCode.trim();
+      const password = state.authPassword;
+      const username = state.authUsername.trim().toLowerCase();
+      const fullName = state.authFullName.trim();
+
+      if (!code || code.length < 6) {
+        alert(`${t().missingFieldsTitle}: ${t().otpPh}`);
+        return;
+      }
+
+      state.authSubmitting = true;
+      render();
+
+      try {
+        await invokeBoomOtp({
+          action: 'verify_signup',
+          email,
+          code,
+          password,
+          username,
+          fullName: fullName || username,
+        });
+
+        // Try auto sign-in right after verification
+        const { error: loginErr } = await sb.auth.signInWithPassword({ email, password });
+        state.authMode = 'signin';
+        state.otpStep = 'form';
+        state.otpCode = '';
+        if (loginErr) {
+          state.authNotice = t().otpVerifiedSignIn;
+        }
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        state.authSubmitting = false;
+        render();
+      }
+    }
+
+    async function handleSendRecoveryCode(e) {
+      e.preventDefault();
+      const email = state.authEmail.trim().toLowerCase();
+      if (!email) {
+        alert(`${t().missingFieldsTitle}: ${t().emailPh}`);
+        return;
+      }
+
+      state.authSubmitting = true;
+      state.authNotice = '';
+      render();
+
+      try {
+        await invokeBoomOtp({
+          action: 'send_code',
+          purpose: 'recovery',
+          email,
+        });
+        state.otpStep = 'verify';
+        state.otpCode = '';
+        state.authNotice = `${t().otpSentInfo} ${email}`;
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        state.authSubmitting = false;
+        render();
+      }
+    }
+
+    async function handleVerifyRecoveryCode(e) {
+      e.preventDefault();
+      const email = state.authEmail.trim().toLowerCase();
+      const code = state.otpCode.trim();
+      const newPassword = state.authPassword;
+
+      if (!code || code.length < 6 || !newPassword || newPassword.length < 6) {
+        alert(`${t().missingFieldsTitle}: ${t().missingFieldsMsg}`);
+        return;
+      }
+
+      state.authSubmitting = true;
+      render();
+
+      try {
+        await invokeBoomOtp({
+          action: 'verify_recovery',
+          email,
+          code,
+          newPassword,
+        });
+        state.authMode = 'signin';
+        state.otpStep = 'form';
+        state.otpCode = '';
+        state.authPassword = '';
+        state.authNotice = t().passwordResetSuccess;
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        state.authSubmitting = false;
+        render();
+      }
+    }
+
+    // --- DATA LOADING & REALTIME ---
+    async function loadRatingsFromSupabase() {
+      const { data, error } = await sb
+        .from('post_ratings')
+        .select('post_id, user_id, rating');
+      if (!error && Array.isArray(data)) {
+        const grouped = {};
+        for (const row of data) {
+          if (!grouped[row.post_id]) grouped[row.post_id] = [];
+          grouped[row.post_id].push({
+            user_id: row.user_id,
+            rating: Number(row.rating),
+          });
+        }
+        state.ratingsByPost = grouped;
+      }
+    }
+
+    async function refreshFollowData() {
+      if (!state.session?.user?.id) return;
+      const userId = state.session.user.id;
+
+      const { data: meProf } = await sb
+        .from('profiles')
+        .select('id, username, full_name, bio')
+        .eq('id', userId)
+        .single();
+      if (meProf) state.currentUserProfile = meProf;
+
+      const { data: followingData } = await sb
+        .from('follows')
+        .select('following_id')
+        .eq('follower_id', userId);
+      state.followingIds = followingData ? followingData.map((i) => i.following_id) : [];
+
+      const { data: followersData } = await sb
+        .from('follows')
+        .select('follower_id')
+        .eq('following_id', userId);
+      state.followerIds = followersData ? followersData.map((i) => i.follower_id) : [];
+
+      const { data: usersData } = await sb
+        .from('profiles')
+        .select('id, username, full_name, bio')
+        .neq('id', userId)
+        .limit(25);
+      state.otherUsers = usersData || [];
+    }
+
+    async function fetchPostsPage(pageIndex = 0, append = false) {
+      const from = pageIndex * PAGE_SIZE;
+      const to = from + PAGE_SIZE - 1;
+
+      const { data, error } = await sb
+        .from('posts')
+        .select(`id, caption, image_url, created_at, user_id, profiles (username, full_name), likes (user_id), comments (id)`)
+        .order('created_at', { ascending: false })
+        .range(from, to);
+
+      if (!error && Array.isArray(data)) {
+        if (append) {
+          const existingIds = new Set(state.posts.map((p) => p.id));
+          const uniqueNew = data.filter((p) => !existingIds.has(p.id));
+          state.posts = [...state.posts, ...uniqueNew];
+        } else {
+          if (state.posts.length <= PAGE_SIZE) {
+            state.posts = data;
+          } else {
+            const topIds = new Set(data.map((p) => p.id));
+            const rest = state.posts.filter((p) => !topIds.has(p.id));
+            state.posts = [...data, ...rest];
+          }
+        }
+        state.hasMorePosts = data.length === PAGE_SIZE;
+      }
+    }
+
+    async function loadInitialAppData(showSpinner = false) {
+      if (!state.session?.user?.id) return;
+      if (showSpinner) {
+        state.refreshingFeed = true;
+        render();
+      }
+      await Promise.all([
+        refreshFollowData(),
+        loadRatingsFromSupabase(),
+        fetchPostsPage(0, false),
+      ]);
+      state.refreshingFeed = false;
+      render();
+    }
+
+    // --- POSTS, LIKES, RATINGS, IMAGE UPLOAD ---
+    async function handleQuickPost() {
+      const clean = state.quickCaption.trim();
+      if (!clean || !state.session?.user?.id) return;
+      state.quickPosting = true;
+      render();
+
+      const { data: inserted, error } = await sb
+        .from('posts')
+        .insert({ user_id: state.session.user.id, caption: clean, image_url: null })
+        .select(`id, caption, image_url, created_at, user_id, profiles (username, full_name), likes (user_id), comments (id)`)
+        .single();
+
+      state.quickPosting = false;
+      if (error) {
+        alert(error.message);
+      } else {
+        state.quickCaption = '';
+        if (inserted && !state.posts.some((p) => p.id === inserted.id)) {
+          state.posts = [inserted, ...state.posts];
+        } else {
+          await fetchPostsPage(0, false);
+        }
+      }
+      render();
+    }
+
+    async function uploadImageFile(file, userId) {
+      const rawExt = (file.name && file.name.split('.').pop()) || 'jpg';
+      const ext = ['jpg', 'jpeg', 'png', 'webp', 'heic'].includes(rawExt.toLowerCase())
+        ? rawExt.toLowerCase()
+        : 'jpg';
+      const mimeType = file.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+      const filePath = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error: uploadErr } = await sb.storage
+        .from(POST_IMAGES_BUCKET)
+        .upload(filePath, file, { contentType: mimeType, upsert: false });
+      if (uploadErr) throw uploadErr;
+
+      const { data: pub } = sb.storage.from(POST_IMAGES_BUCKET).getPublicUrl(filePath);
+      if (!pub?.publicUrl) throw new Error('Could not get public image URL.');
+      return pub.publicUrl;
+    }
+
+    async function handleModalPostSubmit() {
+      const cleanCaption = state.modalCaption.trim();
+      if (!cleanCaption && !state.modalImageFile) {
+        alert(t().emptyPostMsg);
+        return;
+      }
+
+      state.modalPosting = true;
+      render();
+
+      try {
+        let imageUrl = null;
+        if (state.modalImageFile) {
+          imageUrl = await uploadImageFile(state.modalImageFile, state.session.user.id);
+        }
+
+        const { data: inserted, error } = await sb
+          .from('posts')
+          .insert({ user_id: state.session.user.id, caption: cleanCaption, image_url: imageUrl })
+          .select(`id, caption, image_url, created_at, user_id, profiles (username, full_name), likes (user_id), comments (id)`)
+          .single();
+
+        if (error) throw error;
+
+        state.modalCaption = '';
+        state.modalImageFile = null;
+        if (state.modalImagePreviewUrl) URL.revokeObjectURL(state.modalImagePreviewUrl);
+        state.modalImagePreviewUrl = '';
+        state.composerOpen = false;
+        state.activeTab = 'home';
+
+        if (inserted && !state.posts.some((p) => p.id === inserted.id)) {
+          state.posts = [inserted, ...state.posts];
+        } else {
+          await fetchPostsPage(0, false);
+        }
+      } catch (err) {
+        alert(err.message || 'Failed to create post');
+      } finally {
+        state.modalPosting = false;
+        render();
+      }
+    }
+
+    async function handleToggleLike(postId) {
+      const userId = state.session.user.id;
+      const target = state.posts.find((p) => p.id === postId) || state.myPosts.find((p) => p.id === postId) || state.selectedUserPosts.find((p) => p.id === postId);
+      const alreadyLiked = target?.likes?.some((l) => l.user_id === userId);
+
+      state.posts = toggleLikeInPostsList(state.posts, postId, userId);
+      state.myPosts = toggleLikeInPostsList(state.myPosts, postId, userId);
+      state.selectedUserPosts = toggleLikeInPostsList(state.selectedUserPosts, postId, userId);
+      render();
+
+      const { error } = alreadyLiked
+        ? await sb.from('likes').delete().eq('post_id', postId).eq('user_id', userId)
+        : await sb.from('likes').insert({ post_id: postId, user_id: userId });
+
+      if (error) {
+        state.posts = toggleLikeInPostsList(state.posts, postId, userId);
+        state.myPosts = toggleLikeInPostsList(state.myPosts, postId, userId);
+        state.selectedUserPosts = toggleLikeInPostsList(state.selectedUserPosts, postId, userId);
+        render();
+      }
+    }
+
+    async function handleSelectRating(postId, starValueOrNull) {
+      const userId = state.session.user.id;
+      const prevList = state.ratingsByPost[postId] || [];
+
+      state.ratingsByPost = {
+        ...state.ratingsByPost,
+        [postId]: applyRatingToList(prevList, userId, starValueOrNull),
+      };
+      state.openRatingPostId = null;
+      render();
+
+      if (starValueOrNull === null) {
+        const { error } = await sb.from('post_ratings').delete().eq('post_id', postId).eq('user_id', userId);
+        if (error && error.code !== '42P01') {
+          state.ratingsByPost = { ...state.ratingsByPost, [postId]: prevList };
+          render();
+        }
+      } else {
+        const { error } = await sb
+          .from('post_ratings')
+          .upsert({ post_id: postId, user_id: userId, rating: starValueOrNull }, { onConflict: 'post_id,user_id' });
+        if (error && error.code !== '42P01') {
+          state.ratingsByPost = { ...state.ratingsByPost, [postId]: prevList };
+          render();
+        }
+      }
+    }
+
+    async function handleDeletePost(postId) {
+      if (!confirm(t().deletePostMsg)) return;
+      const { error } = await sb.from('posts').delete().eq('id', postId).eq('user_id', state.session.user.id);
+      if (error) {
+        alert(error.message);
+      } else {
+        state.posts = state.posts.filter((p) => p.id !== postId);
+        state.myPosts = state.myPosts.filter((p) => p.id !== postId);
+        state.selectedUserPosts = state.selectedUserPosts.filter((p) => p.id !== postId);
+        showToast(t().postDeletedToast);
+      }
+    }
+
+    async function handleToggleFollow(targetUserId) {
+      if (!targetUserId || targetUserId === state.session.user.id) return;
+      const isFollowing = state.followingIds.includes(targetUserId);
+
+      state.followingIds = isFollowing
+        ? state.followingIds.filter((id) => id !== targetUserId)
+        : [...state.followingIds, targetUserId];
+      render();
+
+      if (isFollowing) {
+        await sb.from('follows').delete().eq('follower_id', state.session.user.id).eq('following_id', targetUserId);
+      } else {
+        await sb.from('follows').insert({ follower_id: state.session.user.id, following_id: targetUserId });
+      }
+      await refreshFollowData();
+      if (state.selectedUserId === targetUserId) {
+        await openUserProfile(targetUserId);
+      } else {
+        render();
+      }
+    }
+
+    // --- COMMENTS, REPLIES, REACTIONS ---
+    async function loadReactionsForComments(commentIds) {
+      if (!Array.isArray(commentIds) || commentIds.length === 0) {
+        state.commentReactions = {};
+        return;
+      }
+      const { data, error } = await sb
+        .from('comment_reactions')
+        .select('comment_id, user_id, reaction_key')
+        .in('comment_id', commentIds);
+      if (!error && Array.isArray(data)) {
+        state.commentReactions = buildReactionMapFromRows(data, state.session.user.id);
+      }
+    }
+
+    async function fetchComments(postId, silent = false) {
+      if (!silent) {
+        state.loadingComments = true;
+        render();
+      }
+      const { data, error } = await sb
+        .from('comments')
+        .select(`id, content, created_at, user_id, profiles (username, full_name)`)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: true });
+
+      if (!error && Array.isArray(data)) {
+        state.commentsList = data;
+        const expanded = { ...state.expandedReplyParents };
+        for (const row of data) {
+          const dec = decodeCommentContent(row.content);
+          if (dec.parentId) expanded[dec.parentId] = true;
+        }
+        state.expandedReplyParents = expanded;
+        await loadReactionsForComments(data.map((c) => c.id));
+      }
+      state.loadingComments = false;
+      render();
+    }
+
+    async function openComments(post) {
+      state.activeCommentPost = post;
+      state.commentText = '';
+      state.replyingToComment = null;
+      state.expandedReplyParents = {};
+      await fetchComments(post.id, false);
+    }
+
+    async function handleSendComment() {
+      const clean = state.commentText.trim();
+      if (!clean || !state.activeCommentPost) return;
+      state.sendingComment = true;
+      render();
+
+      const postId = state.activeCommentPost.id;
+      const parentId = state.replyingToComment?.id || null;
+      const encoded = encodeCommentContent(clean, state.replyingToComment);
+
+      const { data: inserted, error } = await sb
+        .from('comments')
+        .insert({ post_id: postId, user_id: state.session.user.id, content: encoded })
+        .select(`id, content, created_at, user_id, profiles (username, full_name)`)
+        .single();
+
+      state.sendingComment = false;
+      if (error) {
+        alert(error.message);
+        render();
+        return;
+      }
+
+      state.commentText = '';
+      state.replyingToComment = null;
+      if (parentId) state.expandedReplyParents[parentId] = true;
+
+      if (inserted && !state.commentsList.some((c) => c.id === inserted.id)) {
+        state.commentsList = [...state.commentsList, inserted];
+      } else {
+        await fetchComments(postId, true);
+      }
+
+      state.posts = adjustCommentCountInPostsList(state.posts, postId, 1);
+      state.myPosts = adjustCommentCountInPostsList(state.myPosts, postId, 1);
+      state.selectedUserPosts = adjustCommentCountInPostsList(state.selectedUserPosts, postId, 1);
+      if (state.activeCommentPost) {
+        const curr = Array.isArray(state.activeCommentPost.comments) ? state.activeCommentPost.comments : [];
+        state.activeCommentPost = { ...state.activeCommentPost, comments: [...curr, { id: `c-${Date.now()}` }] };
+      }
+      showToast(parentId ? t().replySentToast : t().commentSentToast);
+    }
+
+    async function handleDeleteComment(commentId) {
+      if (!confirm(t().deleteCommentMsg)) return;
+      const { error } = await sb.from('comments').delete().eq('id', commentId).eq('user_id', state.session.user.id);
+      if (error) {
+        alert(error.message);
+      } else {
+        if (state.replyingToComment?.id === commentId) state.replyingToComment = null;
+        state.commentsList = state.commentsList.filter((c) => c.id !== commentId);
+        const postId = state.activeCommentPost?.id;
+        if (postId) {
+          state.posts = adjustCommentCountInPostsList(state.posts, postId, -1);
+          state.myPosts = adjustCommentCountInPostsList(state.myPosts, postId, -1);
+          state.selectedUserPosts = adjustCommentCountInPostsList(state.selectedUserPosts, postId, -1);
+        }
+        render();
+      }
+    }
+
+    async function handleToggleCommentReaction(commentId, reactionKey) {
+      const userId = state.session.user.id;
+      const prevMap = state.commentReactions;
+      const curr = prevMap[commentId] || { selectedKey: null, counts: {} };
+      const nextCounts = { ...curr.counts };
+
+      if (curr.selectedKey) {
+        nextCounts[curr.selectedKey] = Math.max(0, (nextCounts[curr.selectedKey] || 0) - 1);
+      }
+      const nextSelectedKey = curr.selectedKey === reactionKey ? null : reactionKey;
+      if (nextSelectedKey) {
+        nextCounts[nextSelectedKey] = (nextCounts[nextSelectedKey] || 0) + 1;
+      }
+
+      state.commentReactions = {
+        ...prevMap,
+        [commentId]: { selectedKey: nextSelectedKey, counts: nextCounts },
+      };
+      render();
+
+      if (nextSelectedKey === null) {
+        const { error } = await sb.from('comment_reactions').delete().eq('comment_id', commentId).eq('user_id', userId);
+        if (error && error.code !== '42P01') {
+          state.commentReactions = prevMap;
+          render();
+        }
+      } else {
+        const { error } = await sb
+          .from('comment_reactions')
+          .upsert({ comment_id: commentId, user_id: userId, reaction_key: nextSelectedKey }, { onConflict: 'comment_id,user_id' });
+        if (error && error.code !== '42P01') {
+          state.commentReactions = prevMap;
+          render();
+        }
+      }
+    }
+
+    // --- PROFILE & USER PROFILE MODAL ---
+    async function loadProfileTabData() {
+      if (!state.session?.user?.id) return;
+      const userId = state.session.user.id;
+
+      const [{ data: prof }, { data: postsData }] = await Promise.all([
+        sb.from('profiles').select('*').eq('id', userId).single(),
+        sb.from('posts').select(`id, caption, image_url, created_at, user_id, profiles (username, full_name), likes (user_id), comments (id)`).eq('user_id', userId).order('created_at', { ascending: false }),
+      ]);
+
+      if (prof) {
+        state.profileData = prof;
+        if (!state.editingProfile) {
+          state.editName = prof.full_name || '';
+          state.editBio = prof.bio || '';
+        }
+      }
+      state.myPosts = postsData || [];
+
+      if (state.followerIds.length > 0) {
+        const { data: fList } = await sb.from('profiles').select('id, username, full_name, bio').in('id', state.followerIds);
+        state.followersList = fList || [];
+      } else {
+        state.followersList = [];
+      }
+
+      if (state.followingIds.length > 0) {
+        const { data: fgList } = await sb.from('profiles').select('id, username, full_name, bio').in('id', state.followingIds);
+        state.followingList = fgList || [];
+      } else {
+        state.followingList = [];
+      }
+      render();
+    }
+
+    async function handleSaveProfile() {
+      state.savingProfile = true;
+      render();
+      const { error } = await sb
+        .from('profiles')
+        .update({ full_name: state.editName.trim(), bio: state.editBio.trim() })
+        .eq('id', state.session.user.id);
+      state.savingProfile = false;
+      if (error) {
+        alert(error.message);
+        render();
+      } else {
+        state.editingProfile = false;
+        await loadProfileTabData();
+        showToast(t().profileUpdatedMsg);
+      }
+    }
+
+    async function openUserProfile(targetUserId) {
+      if (!targetUserId) return;
+      state.settingsOpen = false;
+      state.selectedUserId = targetUserId;
+      state.selectedUserProfile = null;
+      state.selectedUserPosts = [];
+      state.loadingUserProfile = true;
+      render();
+
+      const [profRes, postsRes, followersRes, followingRes] = await Promise.all([
+        sb.from('profiles').select('id, username, full_name, bio').eq('id', targetUserId).single(),
+        sb.from('posts').select(`id, caption, image_url, created_at, user_id, profiles (username, full_name), likes (user_id), comments (id)`).eq('user_id', targetUserId).order('created_at', { ascending: false }),
+        sb.from('follows').select('follower_id').eq('following_id', targetUserId),
+        sb.from('follows').select('following_id').eq('follower_id', targetUserId),
+      ]);
+
+      state.selectedUserProfile = profRes.data || null;
+      state.selectedUserPosts = postsRes.data || [];
+      state.selectedUserFollowersCount = followersRes.data ? followersRes.data.length : 0;
+      state.selectedUserFollowingCount = followingRes.data ? followingRes.data.length : 0;
+      state.loadingUserProfile = false;
+      render();
+    }
+
+    // --- RENDERING ---
+    function renderPostCard(item, options = {}) {
+      const { showAuthor = true, showDelete = false, showFollow = true } = options;
+      const userId = state.session.user.id;
+      const likeCount = Array.isArray(item.likes) ? item.likes.length : 0;
+      const commentCount = Array.isArray(item.comments) ? item.comments.length : 0;
+      const isLiked = Array.isArray(item.likes) && item.likes.some((l) => l.user_id === userId);
+      const isOwnPost = item.user_id === userId;
+      const isFollowing = state.followingIds.includes(item.user_id);
+
+      const postRatings = state.ratingsByPost[item.id] || [];
+      const stats = computeRatingStats(postRatings);
+      const myRatingEntry = postRatings.find((r) => r.user_id === userId);
+      const myRating = myRatingEntry ? myRatingEntry.rating : null;
+      const isPickerOpen = state.openRatingPostId === item.id;
+      const ratingWord = stats.count === 1 ? t().ratingSingular : t().ratingPlural;
+
+      const mediaHtml = item.image_url
+        ? `<button type="button" class="media-frame" onclick="window.__boom.openLightbox('${escapeHtml(item.image_url)}')">
+             <img src="${escapeHtml(item.image_url)}" alt="Post image" loading="lazy" />
+           </button>`
+        : '';
+
+      const rightActionHtml = isOwnPost && showDelete
+        ? `<button type="button" class="delete-mini-btn" onclick="window.__boom.deletePost('${escapeHtml(item.id)}')">🗑️ ${escapeHtml(t().deleteBtn)}</button>`
+        : !isOwnPost && showFollow
+          ? `<button type="button" class="follow-mini-btn ${isFollowing ? 'following' : ''}" onclick="window.__boom.toggleFollow('${escapeHtml(item.user_id)}')">
+               ${escapeHtml(isFollowing ? t().followingBtn : t().followBtn)}
+             </button>`
+          : '';
+
+      const authorHtml = showAuthor
+        ? `<button type="button" class="author-btn" onclick="window.__boom.openUserProfile('${escapeHtml(item.user_id)}')">
+             <div class="avatar">${escapeHtml(getAvatarInitial(item.profiles))}</div>
+             <div class="author-meta">
+               <div class="full-name">${escapeHtml(item.profiles?.full_name || t().userFallback)}</div>
+               <div class="sub-meta">@${escapeHtml(item.profiles?.username || 'user')} • ${escapeHtml(formatActivityTime(item.created_at))}</div>
+             </div>
+           </button>`
+        : `<span class="sub-meta">${escapeHtml(formatActivityTime(item.created_at))}</span>`;
+
+      const popupHtml = isPickerOpen
+        ? `<div class="star-popup" onclick="event.stopPropagation()">
+             <div class="star-popup-row">
+               ${[1, 2, 3, 4, 5]
+                 .map((s) => {
+                   const active = (myRating || 0) >= s;
+                   return `<button type="button" class="star-choice" style="color:${active ? 'var(--star-gold)' : 'var(--muted)'}" onclick="window.__boom.selectRating('${escapeHtml(item.id)}', ${s})">★</button>`;
+                 })
+                 .join('')}
+               <button type="button" style="color:var(--muted);font-size:12px;font-weight:800;padding-left:4px" onclick="window.__boom.toggleRatingPicker('${escapeHtml(item.id)}', false)">✕</button>
+             </div>
+             <div class="star-popup-count">${stats.count} ${escapeHtml(ratingWord)}</div>
+           </div>`
+        : '';
+
+      return `
+        <article class="post-card">
+          <div class="card-header-row">
+            <div class="card-header-left">
+              <div class="rating-badge">
+                <span class="rating-star-glyph">★</span>
+                <span>${stats.percent}%</span>
+              </div>
+              ${authorHtml}
+            </div>
+            ${rightActionHtml}
+          </div>
+
+          ${item.caption ? `<p class="caption-text">${escapeHtml(item.caption)}</p>` : ''}
+          ${mediaHtml}
+
+          <div class="card-footer">
+            <div class="footer-left">
+              <button type="button" class="footer-action-btn" onclick="window.__boom.openCommentsById('${escapeHtml(item.id)}')">
+                💬 ${commentCount}
+              </button>
+
+              <div class="rating-wrap">
+                ${popupHtml}
+                <button
+                  type="button"
+                  class="footer-action-btn ${myRating ? 'rated' : ''}"
+                  onclick="window.__boom.onRateBtnClick('${escapeHtml(item.id)}', ${myRating ? myRating : 'null'})"
+                >
+                  <span style="color:${myRating || stats.count > 0 ? 'var(--star-gold)' : 'var(--muted)'};font-weight:800">★</span>
+                  <span>${myRating ? `${myRating}★` : escapeHtml(t().rateBtn)}</span>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="fire-like-btn ${isLiked ? 'liked' : ''}" onclick="window.__boom.toggleLike('${escapeHtml(item.id)}')">
+              ${renderFlameSvg(isLiked)}
+              <span>${likeCount}</span>
+              <span style="font-size:12px;font-weight:700">${escapeHtml(t().likes)}</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAuthScreen() {
+      const mode = state.authMode;
+      const step = state.otpStep;
+
+      let title = t().signInTitle;
+      if (mode === 'signup') title = t().signUpTitle;
+      if (mode === 'recovery') title = t().recoveryTitle;
+
+      let formBody = '';
+
+      if (mode === 'signin') {
+        formBody = `
+          <form onsubmit="window.__boom.signIn(event)">
+            <input class="field-input" type="email" placeholder="${escapeHtml(t().emailPh)}" value="${escapeHtml(state.authEmail)}" oninput="window.__boom.setField('authEmail', this.value)" required />
+            <input class="field-input" type="password" placeholder="${escapeHtml(t().passwordPh)}" value="${escapeHtml(state.authPassword)}" oninput="window.__boom.setField('authPassword', this.value)" required />
+            <button type="submit" class="primary-btn" ${state.authSubmitting ? 'disabled' : ''}>
+              ${state.authSubmitting ? `<span class="spinner spinner-sm"></span> ${escapeHtml(t().pleaseWait)}` : escapeHtml(t().signInBtn)}
+            </button>
+          </form>
+          <button type="button" class="muted-link-btn" onclick="window.__boom.setAuthMode('recovery')">
+            ${escapeHtml(t().forgotPasswordLink)}
+          </button>
+          <button type="button" class="link-btn" onclick="window.__boom.setAuthMode('signup')">
+            ${escapeHtml(t().noAccountSwitch)}
+          </button>
+        `;
+      } else if (mode === 'signup' && step === 'form') {
+        formBody = `
+          <form onsubmit="window.__boom.sendSignupCode(event)">
+            <input class="field-input" type="text" placeholder="${escapeHtml(t().fullNamePh)}" value="${escapeHtml(state.authFullName)}" oninput="window.__boom.setField('authFullName', this.value)" />
+            <input class="field-input" type="text" placeholder="${escapeHtml(t().usernamePh)}" value="${escapeHtml(state.authUsername)}" oninput="window.__boom.setField('authUsername', this.value)" required />
+            <input class="field-input" type="email" placeholder="${escapeHtml(t().emailPh)}" value="${escapeHtml(state.authEmail)}" oninput="window.__boom.setField('authEmail', this.value)" required />
+            <input class="field-input" type="password" placeholder="${escapeHtml(t().passwordPh)}" value="${escapeHtml(state.authPassword)}" oninput="window.__boom.setField('authPassword', this.value)" required />
+            <button type="submit" class="primary-btn" ${state.authSubmitting ? 'disabled' : ''}>
+              ${state.authSubmitting ? `<span class="spinner spinner-sm"></span> ${escapeHtml(t().pleaseWait)}` : escapeHtml(t().sendCodeBtn)}
+            </button>
+          </form>
+          <button type="button" class="link-btn" onclick="window.__boom.setAuthMode('signin')">
+            ${escapeHtml(t().haveAccountSwitch)}
+          </button>
+        `;
+      } else if (mode === 'signup' && step === 'verify') {
+        formBody = `
+          <form onsubmit="window.__boom.verifySignupCode(event)">
+            <input class="field-input otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" value="${escapeHtml(state.otpCode)}" oninput="window.__boom.setField('otpCode', this.value.replace(/[^0-9]/g, ''))" required />
+            <button type="submit" class="primary-btn" ${state.authSubmitting ? 'disabled' : ''}>
+              ${state.authSubmitting ? `<span class="spinner spinner-sm"></span> ${escapeHtml(t().pleaseWait)}` : escapeHtml(t().verifyCreateBtn)}
+            </button>
+          </form>
+          <button type="button" class="secondary-btn" onclick="window.__boom.sendSignupCode(event)">
+            ${escapeHtml(t().resendCodeBtn)}
+          </button>
+          <button type="button" class="muted-link-btn" onclick="window.__boom.setOtpStep('form')">
+            ${escapeHtml(t().changeEmailBtn)}
+          </button>
+        `;
+      } else if (mode === 'recovery' && step === 'form') {
+        formBody = `
+          <form onsubmit="window.__boom.sendRecoveryCode(event)">
+            <input class="field-input" type="email" placeholder="${escapeHtml(t().emailPh)}" value="${escapeHtml(state.authEmail)}" oninput="window.__boom.setField('authEmail', this.value)" required />
+            <button type="submit" class="primary-btn" ${state.authSubmitting ? 'disabled' : ''}>
+              ${state.authSubmitting ? `<span class="spinner spinner-sm"></span> ${escapeHtml(t().pleaseWait)}` : escapeHtml(t().sendCodeBtn)}
+            </button>
+          </form>
+          <button type="button" class="link-btn" onclick="window.__boom.setAuthMode('signin')">
+            ${escapeHtml(t().backToSignInBtn)}
+          </button>
+        `;
+      } else if (mode === 'recovery' && step === 'verify') {
+        formBody = `
+          <form onsubmit="window.__boom.verifyRecoveryCode(event)">
+            <input class="field-input otp-input" type="text" inputmode="numeric" maxlength="6" placeholder="000000" value="${escapeHtml(state.otpCode)}" oninput="window.__boom.setField('otpCode', this.value.replace(/[^0-9]/g, ''))" required />
+            <input class="field-input" type="password" placeholder="${escapeHtml(t().newPasswordPh)}" value="${escapeHtml(state.authPassword)}" oninput="window.__boom.setField('authPassword', this.value)" required />
+            <button type="submit" class="primary-btn" ${state.authSubmitting ? 'disabled' : ''}>
+              ${state.authSubmitting ? `<span class="spinner spinner-sm"></span> ${escapeHtml(t().pleaseWait)}` : escapeHtml(t().verifyRecoveryBtn)}
+            </button>
+          </form>
+          <button type="button" class="secondary-btn" onclick="window.__boom.sendRecoveryCode(event)">
+            ${escapeHtml(t().resendCodeBtn)}
+          </button>
+          <button type="button" class="muted-link-btn" onclick="window.__boom.setAuthMode('signin')">
+            ${escapeHtml(t().backToSignInBtn)}
+          </button>
+        `;
+      }
+
+      return `
+        <div class="auth-wrap">
+          <div class="auth-top-lang">
+            <button type="button" class="lang-btn" onclick="window.__boom.toggleLang()">${escapeHtml(t().langToggleLabel)}</button>
+          </div>
+          <div class="auth-card">
+            <h1 class="brand-title">${escapeHtml(t().appName)}</h1>
+            <p class="brand-subtitle">${escapeHtml(title)}</p>
+            ${state.authNotice ? `<div class="otp-info-box">${escapeHtml(state.authNotice)}</div>` : ''}
+            ${formBody}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeFeed() {
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = [...state.posts];
+
+      if (state.feedFilter === 'following') {
+        list = list.filter((p) => state.followingIds.includes(p.user_id));
+      } else if (state.feedFilter === 'popular') {
+        list.sort((a, b) => {
+          const sa = (a.likes?.length || 0) + (a.comments?.length || 0);
+          const sbScore = (b.likes?.length || 0) + (b.comments?.length || 0);
+          return sbScore - sa;
+        });
+      }
+
+      const filtered = q
+        ? list.filter(
+            (p) =>
+              (p.caption || '').toLowerCase().includes(q) ||
+              (p.profiles?.username || '').toLowerCase().includes(q) ||
+              (p.profiles?.full_name || '').toLowerCase().includes(q)
+          )
+        : list;
+
+      const emptyMsg = q
+        ? t().noSearchMatches
+        : state.feedFilter === 'following'
+          ? t().noFollowingPostsYet
+          : t().noPostsYet;
+
+      const searchHtml = state.searchOpen
+        ? `<div class="search-box">
+             <span>🔍</span>
+             <input class="search-input" type="text" placeholder="${escapeHtml(t().searchPlaceholder)}" value="${escapeHtml(state.searchQuery)}" oninput="window.__boom.setSearchQuery(this.value)" />
+             ${state.searchQuery ? `<button type="button" style="color:var(--muted);font-weight:700" onclick="window.__boom.setSearchQuery('')">✕</button>` : ''}
+           </div>`
+        : '';
+
+      const quickBoxHtml = `
+        <div class="create-box">
+          <div class="create-top-row">
+            <textarea class="quick-post-input" rows="1" placeholder="${escapeHtml(t().postPlaceholder)}" oninput="window.__boom.setField('quickCaption', this.value)">${escapeHtml(state.quickCaption)}</textarea>
+            <button type="button" class="post-btn" ${state.quickPosting ? 'disabled' : ''} onclick="window.__boom.quickPost()">
+              ${state.quickPosting ? '...' : escapeHtml(t().postBtn)}
+            </button>
+          </div>
+        </div>
+      `;
+
+      const postsHtml = filtered.length > 0
+        ? filtered.map((p) => renderPostCard(p, { showAuthor: true, showDelete: true, showFollow: true })).join('')
+        : `<div class="empty-card">
+             <div style="font-size:26px">${q ? '🔍' : '✨'}</div>
+             <p style="color:var(--muted);font-weight:600;margin:8px 0 0">${escapeHtml(emptyMsg)}</p>
+             ${q ? `<button type="button" class="secondary-btn" style="max-width:180px;margin:12px auto 0" onclick="window.__boom.setSearchQuery('')">${escapeHtml(t().clearSearchBtnLabel)}</button>` : ''}
+           </div>`;
+
+      const footerHtml = filtered.length === 0
+        ? ''
+        : state.hasMorePosts && !q && state.feedFilter === 'all'
+          ? `<button type="button" class="load-more-btn" ${state.loadingMore ? 'disabled' : ''} onclick="window.__boom.loadMore()">
+               ${escapeHtml(state.loadingMore ? t().loadingMoreBtn : t().loadMoreBtn)}
+             </button>`
+          : `<div style="text-align:center;padding:18px;color:var(--muted);font-size:12px;font-weight:700">${escapeHtml(t().endOfFeedText)}</div>`;
+
+      return `${searchHtml}${quickBoxHtml}${postsHtml}${footerHtml}`;
+    }
+
+    function renderProfileTab() {
+      const prof = state.profileData || state.currentUserProfile;
+      if (!prof) {
+        return `<div class="center-loader"><div class="spinner"></div></div>`;
+      }
+
+      const activeUsers = state.socialBarTab === 'followers' ? state.followersList : state.followingList;
+
+      const editSectionHtml = state.editingProfile
+        ? `<div style="margin-top:12px">
+             <input class="field-input" type="text" placeholder="${escapeHtml(t().fullNamePh)}" value="${escapeHtml(state.editName)}" oninput="window.__boom.setField('editName', this.value)" />
+             <textarea class="field-input" rows="3" placeholder="${escapeHtml(t().bioPlaceholder)}" oninput="window.__boom.setField('editBio', this.value)">${escapeHtml(state.editBio)}</textarea>
+             <div style="display:flex;gap:10px">
+               <button type="button" class="primary-btn" style="flex:1" ${state.savingProfile ? 'disabled' : ''} onclick="window.__boom.saveProfile()">
+                 ${escapeHtml(state.savingProfile ? t().savingBtn : t().saveBtn)}
+               </button>
+               <button type="button" class="secondary-btn" style="flex:1;margin-top:0" onclick="window.__boom.setEditingProfile(false)">
+                 ${escapeHtml(t().cancelBtn)}
+               </button>
+             </div>
+           </div>`
+        : `<div style="margin-top:12px">
+             <div style="font-size:18px;font-weight:800">${escapeHtml(prof.full_name || t().userFallback)}</div>
+             <div class="sub-meta" style="margin-bottom:6px">@${escapeHtml(prof.username || 'user')}</div>
+             <p class="caption-text">${escapeHtml(prof.bio || t().noBioYet)}</p>
+             <button type="button" class="secondary-btn" onclick="window.__boom.setEditingProfile(true)">
+               ${escapeHtml(t().editProfile)}
+             </button>
+           </div>`;
+
+      const socialUsersHtml = activeUsers.length === 0
+        ? `<div class="profile-card" style="color:var(--muted);font-size:13px">${escapeHtml(state.socialBarTab === 'followers' ? t().noFollowersList : t().noFollowingList)}</div>`
+        : activeUsers
+            .map((u) => {
+              const isFg = state.followingIds.includes(u.id);
+              return `
+                <div class="user-row-card">
+                  <button type="button" class="author-btn" onclick="window.__boom.openUserProfile('${escapeHtml(u.id)}')">
+                    <div class="avatar">${escapeHtml(getAvatarInitial(u))}</div>
+                    <div class="author-meta">
+                      <div class="full-name">${escapeHtml(u.full_name || t().userFallback)}</div>
+                      <div class="sub-meta">@${escapeHtml(u.username || 'user')}</div>
+                    </div>
+                  </button>
+                  <button type="button" class="follow-mini-btn ${isFg ? 'following' : ''}" onclick="window.__boom.toggleFollow('${escapeHtml(u.id)}')">
+                    ${escapeHtml(isFg ? t().followingBtn : t().followBtn)}
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+
+      const myPostsHtml = state.myPosts
+        .map((p) => renderPostCard(p, { showAuthor: false, showDelete: true, showFollow: false }))
+        .join('');
+
+      return `
+        <div class="profile-wrap">
+          <div class="profile-card">
+            <div class="profile-top">
+              <div class="large-avatar">${escapeHtml(getAvatarInitial(prof))}</div>
+              <div class="stats-row">
+                <div class="stat-box">
+                  <div class="stat-num">${state.myPosts.length}</div>
+                  <div class="stat-label">${escapeHtml(t().postsStat)}</div>
+                </div>
+                <button type="button" class="stat-box" onclick="window.__boom.setSocialTab('followers')">
+                  <div class="stat-num">${state.followerIds.length}</div>
+                  <div class="stat-label">${escapeHtml(t().followersStat)}</div>
+                </button>
+                <button type="button" class="stat-box" onclick="window.__boom.setSocialTab('following')">
+                  <div class="stat-num">${state.followingIds.length}</div>
+                  <div class="stat-label">${escapeHtml(t().followingStat)}</div>
+                </button>
+              </div>
+            </div>
+            ${editSectionHtml}
+          </div>
+
+          <div class="social-bar">
+            <button type="button" class="social-bar-btn ${state.socialBarTab === 'followers' ? 'active' : ''}" onclick="window.__boom.setSocialTab('followers')">
+              ${escapeHtml(t().followers)} (${state.followerIds.length})
+            </button>
+            <button type="button" class="social-bar-btn ${state.socialBarTab === 'following' ? 'active' : ''}" onclick="window.__boom.setSocialTab('following')">
+              ${escapeHtml(t().following)} (${state.followingIds.length})
+            </button>
+          </div>
+
+          ${socialUsersHtml}
+
+          <h3 class="section-title">${escapeHtml(t().myPosts)} (${state.myPosts.length})</h3>
+        </div>
+        ${myPostsHtml}
+      `;
+    }
+
+    function renderModals() {
+      let html = '';
+
+      // Filter Picker
+      if (state.filterPickerOpen) {
+        html += `
+          <div class="modal-backdrop" onclick="window.__boom.setField('filterPickerOpen', false)">
+            <div class="settings-card" style="width:100%;max-width:300px;margin:0" onclick="event.stopPropagation()">
+              ${[
+                { key: 'all', label: t().filterAll },
+                { key: 'following', label: t().filterFollowing },
+                { key: 'popular', label: t().filterPopular },
+              ]
+                .map((opt) => {
+                  const sel = state.feedFilter === opt.key;
+                  return `
+                    <button type="button" style="width:100%;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;font-weight:700;background:${sel ? 'var(--primary-soft-bg)' : 'transparent'};color:${sel ? 'var(--primary-soft-text)' : 'var(--text)'}" onclick="window.__boom.setFeedFilter('${opt.key}')">
+                      <span>${getFilterIcon(opt.key)} ${escapeHtml(opt.label)}</span>
+                      ${sel ? `<span style="color:var(--primary);font-weight:800">✓</span>` : ''}
+                    </button>
+                  `;
+                })
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // Composer Modal (+ Image Upload)
+      if (state.composerOpen) {
+        html += `
+          <div class="modal-fullscreen">
+            <div class="modal-header">
+              <button type="button" style="color:var(--muted);font-weight:700" ${state.modalPosting ? 'disabled' : ''} onclick="window.__boom.closeComposer()">${escapeHtml(t().cancelBtn)}</button>
+              <h2 class="modal-title">${escapeHtml(t().newPostTitle)}</h2>
+              <button type="button" class="post-btn" style="padding:7px 14px" ${state.modalPosting ? 'disabled' : ''} onclick="window.__boom.submitModalPost()">
+                ${state.modalPosting ? '...' : escapeHtml(t().postBtn)}
+              </button>
+            </div>
+            <div class="modal-body-scroll">
+              <div class="settings-card">
+                <textarea class="field-input" rows="5" placeholder="${escapeHtml(t().postPlaceholder)}" oninput="window.__boom.setField('modalCaption', this.value)">${escapeHtml(state.modalCaption)}</textarea>
+                ${
+                  state.modalImagePreviewUrl
+                    ? `<div style="position:relative;margin-bottom:10px;border-radius:12px;overflow:hidden">
+                         <img src="${escapeHtml(state.modalImagePreviewUrl)}" style="width:100%;max-height:360px;object-fit:cover;display:block" />
+                         <button type="button" style="position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:rgba(15,23,42,0.78);color:#fff;font-weight:800" onclick="window.__boom.clearModalImage()">✕</button>
+                       </div>`
+                    : ''
+                }
+                <label class="secondary-btn" style="display:block;text-align:center;cursor:pointer">
+                  ${escapeHtml(state.modalImageFile ? t().changePhotoBtn : t().addPhotoBtn)}
+                  <input type="file" accept="image/*" style="display:none" onchange="window.__boom.onPickImage(this.files[0])" />
+                </label>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Lightbox
+      if (state.previewImageUrl) {
+        html += `
+          <div class="lightbox" onclick="window.__boom.openLightbox(null)">
+            <div style="display:flex;justify-content:flex-end">
+              <button type="button" style="background:rgba(255,255,255,0.16);color:#fff;padding:8px 14px;border-radius:18px;font-weight:700" onclick="window.__boom.openLightbox(null)">✕ ${escapeHtml(t().closeBtn)}</button>
+            </div>
+            <img src="${escapeHtml(state.previewImageUrl)}" alt="Preview" onclick="event.stopPropagation()" />
+          </div>
+        `;
+      }
+
+      // User Profile Modal
+      if (state.selectedUserId) {
+        const up = state.selectedUserProfile;
+        const isSelf = state.selectedUserId === state.session.user.id;
+        const isFg = state.followingIds.includes(state.selectedUserId);
+
+        html += `
+          <div class="modal-fullscreen">
+            <div class="modal-header">
+              <h2 class="modal-title">${escapeHtml(t().userProfileTitle)}</h2>
+              <button type="button" style="color:var(--primary);font-weight:700" onclick="window.__boom.closeUserProfile()">${escapeHtml(t().closeBtn)}</button>
+            </div>
+            ${
+              state.loadingUserProfile || !up
+                ? `<div class="center-loader"><div class="spinner"></div></div>`
+                : `<div class="modal-body-scroll">
+                     <div class="profile-card">
+                       <div class="profile-top">
+                         <div class="large-avatar">${escapeHtml(getAvatarInitial(up))}</div>
+                         <div class="stats-row">
+                           <div class="stat-box"><div class="stat-num">${state.selectedUserPosts.length}</div><div class="stat-label">${escapeHtml(t().postsStat)}</div></div>
+                           <div class="stat-box"><div class="stat-num">${state.selectedUserFollowersCount}</div><div class="stat-label">${escapeHtml(t().followersStat)}</div></div>
+                           <div class="stat-box"><div class="stat-num">${state.selectedUserFollowingCount}</div><div class="stat-label">${escapeHtml(t().followingStat)}</div></div>
+                         </div>
+                       </div>
+                       <div style="margin-top:12px">
+                         <div style="font-size:18px;font-weight:800">${escapeHtml(up.full_name || t().userFallback)}</div>
+                         <div class="sub-meta" style="margin-bottom:6px">@${escapeHtml(up.username || 'user')}</div>
+                         <p class="caption-text">${escapeHtml(up.bio || t().noBioYet)}</p>
+                         ${
+                           isSelf
+                             ? `<div class="otp-info-box" style="text-align:center">✓ ${escapeHtml(t().yourAccountBadge)}</div>`
+                             : `<button type="button" class="follow-mini-btn ${isFg ? 'following' : ''}" style="width:100%;padding:10px" onclick="window.__boom.toggleFollow('${escapeHtml(state.selectedUserId)}')">
+                                  ${escapeHtml(isFg ? t().followingBtn : t().followBtn)}
+                                </button>`
+                         }
+                       </div>
+                     </div>
+                     <h3 class="section-title">${escapeHtml(t().userPostsSection)} (${state.selectedUserPosts.length})</h3>
+                     ${
+                       state.selectedUserPosts.length === 0
+                         ? `<div class="profile-card" style="color:var(--muted);font-size:13px">${escapeHtml(t().noUserPostsYet)}</div>`
+                         : state.selectedUserPosts.map((p) => renderPostCard(p, { showAuthor: false, showDelete: isSelf, showFollow: false })).join('')
+                     }
+                   </div>`
+            }
+          </div>
+        `;
+      }
+
+      // Settings Modal
+      if (state.settingsOpen) {
+        const usersHtml = state.otherUsers.length === 0
+          ? `<div class="sub-meta">${escapeHtml(t().noOtherUsers)}</div>`
+          : state.otherUsers
+              .map((u) => {
+                const isFg = state.followingIds.includes(u.id);
+                return `
+                  <div class="user-row-card" style="background:var(--surface-elevated);margin-bottom:8px">
+                    <button type="button" class="author-btn" onclick="window.__boom.openUserProfile('${escapeHtml(u.id)}')">
+                      <div class="avatar">${escapeHtml(getAvatarInitial(u))}</div>
+                      <div class="author-meta">
+                        <div class="full-name">${escapeHtml(u.full_name || t().userFallback)}</div>
+                        <div class="sub-meta">@${escapeHtml(u.username || 'user')}</div>
+                      </div>
+                    </button>
+                    <button type="button" class="follow-mini-btn ${isFg ? 'following' : ''}" onclick="window.__boom.toggleFollow('${escapeHtml(u.id)}')">
+                      ${escapeHtml(isFg ? t().followingBtn : t().followBtn)}
+                    </button>
+                  </div>
+                `;
+              })
+              .join('');
+
+        html += `
+          <div class="modal-fullscreen">
+            <div class="modal-header">
+              <h2 class="modal-title">${escapeHtml(t().settingsTitle)}</h2>
+              <button type="button" style="color:var(--primary);font-weight:700" onclick="window.__boom.setField('settingsOpen', false)">${escapeHtml(t().closeBtn)}</button>
+            </div>
+            <div class="modal-body-scroll">
+              <div class="settings-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                  <div style="font-weight:800;font-size:16px">${escapeHtml(t().usersSectionTitle)}</div>
+                  <span style="background:var(--primary-soft-bg);color:var(--primary-soft-text);padding:2px 8px;border-radius:10px;font-size:11px;font-weight:800">${state.otherUsers.length}</span>
+                </div>
+                ${usersHtml}
+              </div>
+
+              <div class="settings-card">
+                <div style="font-weight:800;font-size:16px">${escapeHtml(t().themeSection)}</div>
+                <div class="sub-meta">${escapeHtml(t().currentThemeLabel)}</div>
+                <div class="choice-row">
+                  <button type="button" class="choice-btn ${state.themeMode === 'light' ? 'active' : ''}" onclick="window.__boom.setThemeMode('light')">${escapeHtml(t().lightModeBtn)}</button>
+                  <button type="button" class="choice-btn ${state.themeMode === 'dark' ? 'active' : ''}" onclick="window.__boom.setThemeMode('dark')">${escapeHtml(t().darkModeBtn)}</button>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div style="font-weight:800;font-size:16px">${escapeHtml(t().languageSection)}</div>
+                <div class="sub-meta">${escapeHtml(t().currentLangLabel)}</div>
+                <div class="choice-row">
+                  <button type="button" class="choice-btn ${state.lang === 'en' ? 'active' : ''}" onclick="window.__boom.setLang('en')">English</button>
+                  <button type="button" class="choice-btn ${state.lang === 'si' ? 'active' : ''}" onclick="window.__boom.setLang('si')">සිංහල</button>
+                </div>
+              </div>
+
+              <div class="settings-card">
+                <div style="font-weight:800;font-size:16px">${escapeHtml(t().accountSection)}</div>
+                <div class="sub-meta">${escapeHtml(t().signedInAs)}</div>
+                <div style="font-size:14px;font-weight:700;margin-bottom:10px">${escapeHtml(state.session.user.email || '')}</div>
+                <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);margin-bottom:10px">
+                  <span style="font-size:13px;font-weight:600">${escapeHtml(t().followingSummaryLabel)}</span>
+                  <span style="font-size:14px;font-weight:800;color:var(--primary)">${state.followingIds.length}</span>
+                </div>
+                <button type="button" class="secondary-btn" onclick="window.__boom.openProfileFromSettings()">${escapeHtml(t().openProfileBtn)}</button>
+                <button type="button" class="secondary-btn" onclick="window.__boom.manualRefresh()">${escapeHtml(t().refreshDataBtn)}</button>
+                <button type="button" class="logout-btn" onclick="window.__boom.logout()">${escapeHtml(t().logOut)}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Comments Modal
+      if (state.activeCommentPost) {
+        const parsed = state.commentsList.map((c) => ({ ...c, parsed: decodeCommentContent(c.content) }));
+        const topIds = new Set(parsed.filter((c) => !c.parsed.parentId).map((c) => c.id));
+        const repliesMap = {};
+        const roots = [];
+        for (const item of parsed) {
+          if (item.parsed.parentId && topIds.has(item.parsed.parentId)) {
+            if (!repliesMap[item.parsed.parentId]) repliesMap[item.parsed.parentId] = [];
+            repliesMap[item.parsed.parentId].push(item);
+          } else {
+            roots.push(item);
+          }
+        }
+
+        const displayAs =
+          state.currentUserProfile?.full_name ||
+          state.currentUserProfile?.username ||
+          t().userFallback;
+
+        const commentsBodyHtml = state.loadingComments
+          ? `<div class="center-loader"><div class="spinner"></div></div>`
+          : roots.length === 0
+            ? `<div class="empty-card"><div style="font-size:26px">💬</div><p style="color:var(--muted);margin-top:8px">${escapeHtml(t().noCommentsYet)}</p></div>`
+            : roots
+                .map((item) => {
+                  const isOwn = item.user_id === state.session.user.id;
+                  const rxState = state.commentReactions[item.id] || { selectedKey: null, counts: {} };
+                  const children = repliesMap[item.id] || [];
+                  const expanded = !!state.expandedReplyParents[item.id];
+                  const replyWord = children.length === 1 ? t().replySingular : t().replyPlural;
+
+                  const chipsHtml = COMMENT_REACTIONS.map((rx) => {
+                    const active = rxState.selectedKey === rx.key;
+                    const cnt = rxState.counts[rx.key] || 0;
+                    return `<button type="button" class="emoji-chip ${active ? 'active' : ''}" onclick="window.__boom.toggleCommentReaction('${escapeHtml(item.id)}', '${rx.key}')">
+                      <span>${rx.emoji}</span>
+                      ${cnt > 0 ? `<span style="font-size:11px;font-weight:700">${cnt}</span>` : ''}
+                    </button>`;
+                  }).join('');
+
+                  const repliesHtml = children.length > 0 && expanded
+                    ? `<div class="replies-box">
+                         ${children
+                           .map((rep) => {
+                             const isOwnRep = rep.user_id === state.session.user.id;
+                             return `
+                               <div style="display:flex;align-items:flex-start;gap:7px">
+                                 <div class="comment-avatar" style="width:26px;height:26px;font-size:11px">${escapeHtml(getAvatarInitial(rep.profiles))}</div>
+                                 <div style="flex:1">
+                                   <div class="comment-bubble" style="border-radius:14px;padding:6px 10px">
+                                     <div style="font-size:12px;font-weight:700">${escapeHtml(rep.profiles?.full_name || t().userFallback)} <span class="sub-meta">• ${escapeHtml(formatActivityTime(rep.created_at))}</span></div>
+                                     <div style="font-size:13px;color:var(--text-secondary);margin-top:2px">${escapeHtml(rep.parsed.body)}</div>
+                                   </div>
+                                   <div class="comment-actions">
+                                     <button type="button" onclick="window.__boom.startReply('${escapeHtml(item.id)}', '${escapeHtml(item.profiles?.username || 'user')}')">${escapeHtml(t().replyBtn)}</button>
+                                     ${isOwnRep ? `<button type="button" style="color:var(--danger-text)" onclick="window.__boom.deleteComment('${escapeHtml(rep.id)}')">${escapeHtml(t().deleteBtn)}</button>` : ''}
+                                   </div>
+                                 </div>
+                               </div>
+                             `;
+                           })
+                           .join('')}
+                       </div>`
+                    : '';
+
+                  return `
+                    <div class="comment-block">
+                      <div class="comment-main-row">
+                        <div class="comment-avatar">${escapeHtml(getAvatarInitial(item.profiles))}</div>
+                        <div style="flex:1;min-width:0">
+                          <div class="comment-bubble">
+                            <div style="font-size:13px;font-weight:700">${escapeHtml(item.profiles?.full_name || t().userFallback)} <span class="sub-meta">• ${escapeHtml(formatActivityTime(item.created_at))}</span></div>
+                            <div style="font-size:14px;color:var(--text-secondary);margin-top:2px;white-space:pre-wrap">${escapeHtml(item.parsed.body)}</div>
+                          </div>
+                          <div class="comment-actions">
+                            <button type="button" onclick="window.__boom.startReply('${escapeHtml(item.id)}', '${escapeHtml(item.profiles?.username || 'user')}')">${escapeHtml(t().replyBtn)}</button>
+                            ${isOwn ? `<button type="button" style="color:var(--danger-text)" onclick="window.__boom.deleteComment('${escapeHtml(item.id)}')">${escapeHtml(t().deleteBtn)}</button>` : ''}
+                          </div>
+                          <div class="emoji-chips">${chipsHtml}</div>
+                          ${
+                            children.length > 0
+                              ? `<button type="button" style="margin-top:6px;padding-left:6px;font-size:12px;font-weight:700;color:var(--primary-soft-text)" onclick="window.__boom.toggleReplies('${escapeHtml(item.id)}')">
+                                   ${expanded ? '⌃' : '⌄'} ${escapeHtml(expanded ? t().hideReply : t().viewReply)} ${children.length} ${escapeHtml(replyWord)}
+                                 </button>`
+                              : ''
+                          }
+                          ${repliesHtml}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                })
+                .join('');
+
+        html += `
+          <div class="modal-fullscreen">
+            <div class="modal-header">
+              <h2 class="modal-title">${escapeHtml(t().commentsTitle)} (${state.commentsList.length})</h2>
+              <button type="button" style="color:var(--primary);font-weight:700" onclick="window.__boom.closeComments()">${escapeHtml(t().closeBtn)}</button>
+            </div>
+            <div style="padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--border)">
+              <div style="font-size:13px;font-weight:700">${escapeHtml(state.activeCommentPost.profiles?.full_name || t().userFallback)} <span class="sub-meta">@${escapeHtml(state.activeCommentPost.profiles?.username || 'user')}</span></div>
+              ${state.activeCommentPost.caption ? `<div class="sub-meta" style="margin-top:2px">${escapeHtml(state.activeCommentPost.caption)}</div>` : ''}
+            </div>
+            <div class="modal-body-scroll">${commentsBodyHtml}</div>
+            <div class="comment-bottom-bar">
+              ${
+                state.replyingToComment
+                  ? `<div class="otp-info-box" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;padding:6px 10px">
+                       <span>${escapeHtml(t().replyingToLabel)} @${escapeHtml(state.replyingToComment.username)}</span>
+                       <button type="button" style="font-weight:800" onclick="window.__boom.setField('replyingToComment', null)">✕</button>
+                     </div>`
+                  : ''
+              }
+              <div class="quick-emojis">
+                ${QUICK_EMOJIS.map((em) => `<button type="button" style="font-size:20px;padding:2px" onclick="window.__boom.appendEmoji('${em}')">${em}</button>`).join('')}
+              </div>
+              <div class="comment-input-row">
+                <div class="comment-pill">
+                  <input type="text" placeholder="${escapeHtml(state.replyingToComment ? t().replyPlaceholder : `${t().commentAsPrefix} ${displayAs}`)}" value="${escapeHtml(state.commentText)}" oninput="window.__boom.setField('commentText', this.value)" />
+                  <button type="button" onclick="window.__boom.appendEmoji('😊')">😊</button>
+                </div>
+                <button type="button" class="post-btn" style="border-radius:20px;padding:10px 14px" ${state.sendingComment ? 'disabled' : ''} onclick="window.__boom.sendComment()">
+                  ${state.sendingComment ? '...' : escapeHtml(t().sendBtn)}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return html;
+    }
+
+    function render() {
+      applyThemeClass();
+      const root = document.getElementById('app');
+      if (!root) return;
+
+      if (state.loading) {
+        root.innerHTML = `<div class="center-loader"><div class="spinner"></div></div>`;
+        return;
+      }
+
+      if (!state.session?.user) {
+        root.innerHTML = renderAuthScreen();
+        return;
+      }
+
+      const toastHtml = state.statusBanner
+        ? `<div class="toast-strip">✓ ${escapeHtml(state.statusBanner)}</div>`
+        : '';
+
+      const bodyHtml = state.activeTab === 'home' ? renderHomeFeed() : renderProfileTab();
+
+      root.innerHTML = `
+        <header class="top-header">
+          <div class="header-left">
+            ${
+              state.activeTab === 'home'
+                ? `<button type="button" class="filter-chip" title="Filter" onclick="window.__boom.cycleFilter()" oncontextmenu="event.preventDefault();window.__boom.setField('filterPickerOpen', true)">${getFilterIcon(state.feedFilter)}</button>`
+                : ''
+            }
+            <h1 class="header-title">${escapeHtml(t().appName)}</h1>
+          </div>
+          <div class="header-right">
+            <button type="button" class="icon-top-btn ${state.searchOpen ? 'active' : ''}" onclick="window.__boom.toggleSearch()">
+              ${state.searchOpen ? '✕' : '🔍'}
+            </button>
+            <button type="button" class="lang-btn" onclick="window.__boom.toggleLang()">
+              ${escapeHtml(t().langToggleLabel)}
+            </button>
+            <button type="button" class="icon-top-btn" onclick="window.__boom.setField('settingsOpen', true)">
+              ${escapeHtml(t().settingsBtn)}
+            </button>
+          </div>
+        </header>
+        ${toastHtml}
+        <main class="main-scroll">${bodyHtml}</main>
+        <nav class="bottom-bar">
+          <button type="button" class="tab-btn ${state.activeTab === 'home' ? 'active' : ''}" onclick="window.__boom.setTab('home')">
+            ${escapeHtml(t().homeTab)}
+          </button>
+          <button type="button" class="center-plus-btn" onclick="window.__boom.setField('composerOpen', true)">+</button>
+          <button type="button" class="tab-btn ${state.activeTab === 'profile' ? 'active' : ''}" onclick="window.__boom.setTab('profile')">
+            ${escapeHtml(t().profileTab)}
+          </button>
+        </nav>
+        ${renderModals()}
+      `;
+    }
+
+    // --- EVENT BRIDGE ---
+    window.__boom = {
+      setField(k, v) {
+        state[k] = v;
+        if (k === 'filterPickerOpen' || k === 'settingsOpen' || k === 'composerOpen' || k === 'replyingToComment') {
+          render();
+        }
+      },
+      toggleLang() {
+        state.lang = state.lang === 'en' ? 'si' : 'en';
+        localStorage.setItem('boom_lang', state.lang);
+        render();
+      },
+      setLang(l) {
+        state.lang = l;
+        localStorage.setItem('boom_lang', l);
+        render();
+      },
+      setThemeMode(m) {
+        state.themeMode = m;
+        localStorage.setItem('boom_theme', m);
+        render();
+      },
+      setAuthMode(m) {
+        state.authMode = m;
+        state.otpStep = 'form';
+        state.otpCode = '';
+        state.authNotice = '';
+        render();
+      },
+      setOtpStep(s) {
+        state.otpStep = s;
+        render();
+      },
+      signIn: handleSignInSubmit,
+      sendSignupCode: handleSendSignupCode,
+      verifySignupCode: handleVerifySignupCode,
+      sendRecoveryCode: handleSendRecoveryCode,
+      verifyRecoveryCode: handleVerifyRecoveryCode,
+      cycleFilter() {
+        const idx = FILTER_ORDER.indexOf(state.feedFilter);
+        state.feedFilter = FILTER_ORDER[(idx + 1) % FILTER_ORDER.length];
+        render();
+      },
+      setFeedFilter(f) {
+        state.feedFilter = f;
+        state.filterPickerOpen = false;
+        render();
+      },
+      toggleSearch() {
+        state.searchOpen = !state.searchOpen;
+        if (!state.searchOpen) state.searchQuery = '';
+        render();
+      },
+      setSearchQuery(q) {
+        state.searchQuery = q;
+        render();
+      },
+      quickPost: handleQuickPost,
+      submitModalPost: handleModalPostSubmit,
+      closeComposer() {
+        state.composerOpen = false;
+        render();
+      },
+      onPickImage(file) {
+        if (!file) return;
+        if (state.modalImagePreviewUrl) URL.revokeObjectURL(state.modalImagePreviewUrl);
+        state.modalImageFile = file;
+        state.modalImagePreviewUrl = URL.createObjectURL(file);
+        render();
+      },
+      clearModalImage() {
+        if (state.modalImagePreviewUrl) URL.revokeObjectURL(state.modalImagePreviewUrl);
+        state.modalImageFile = null;
+        state.modalImagePreviewUrl = '';
+        render();
+      },
+      openLightbox(url) {
+        state.previewImageUrl = url;
+        render();
+      },
+      toggleLike: handleToggleLike,
+      toggleRatingPicker(postId, forceVal = null) {
+        if (typeof forceVal === 'boolean') {
+          state.openRatingPostId = forceVal ? postId : null;
+        } else {
+          state.openRatingPostId = state.openRatingPostId === postId ? null : postId;
+        }
+        render();
+      },
+      onRateBtnClick(postId, currentUserRating) {
+        if (state.openRatingPostId === postId) {
+          state.openRatingPostId = null;
+          render();
+        } else if (currentUserRating) {
+          handleSelectRating(postId, null);
+        } else {
+          state.openRatingPostId = postId;
+          render();
+        }
+      },
+      selectRating: handleSelectRating,
+      deletePost: handleDeletePost,
+      toggleFollow: handleToggleFollow,
+      async loadMore() {
+        if (state.loadingMore || !state.hasMorePosts) return;
+        state.loadingMore = true;
+        render();
+        const nextPage = Math.ceil(state.posts.length / PAGE_SIZE);
+        await fetchPostsPage(nextPage, true);
+        state.loadingMore = false;
+        render();
+      },
+      openCommentsById(postId) {
+        const post =
+          state.posts.find((p) => p.id === postId) ||
+          state.myPosts.find((p) => p.id === postId) ||
+          state.selectedUserPosts.find((p) => p.id === postId);
+        if (post) openComments(post);
+      },
+      closeComments() {
+        state.activeCommentPost = null;
+        state.replyingToComment = null;
+        state.commentText = '';
+        render();
+      },
+      startReply(commentId, username) {
+        state.replyingToComment = { id: commentId, username };
+        state.expandedReplyParents[commentId] = true;
+        render();
+      },
+      toggleReplies(parentId) {
+        state.expandedReplyParents[parentId] = !state.expandedReplyParents[parentId];
+        render();
+      },
+      appendEmoji(em) {
+        state.commentText = `${state.commentText}${em}`;
+        render();
+      },
+      sendComment: handleSendComment,
+      deleteComment: handleDeleteComment,
+      toggleCommentReaction: handleToggleCommentReaction,
+      openUserProfile,
+      closeUserProfile() {
+        state.selectedUserId = null;
+        state.selectedUserProfile = null;
+        state.selectedUserPosts = [];
+        render();
+      },
+      async setTab(tab) {
+        state.activeTab = tab;
+        render();
+        if (tab === 'profile') {
+          await loadProfileTabData();
+        } else {
+          await fetchPostsPage(0, false);
+          render();
+        }
+      },
+      async openProfileFromSettings() {
+        state.settingsOpen = false;
+        state.activeTab = 'profile';
+        render();
+        await loadProfileTabData();
+      },
+      setSocialTab(tTab) {
+        state.socialBarTab = tTab;
+        render();
+      },
+      setEditingProfile(val) {
+        state.editingProfile = val;
+        if (val && (state.profileData || state.currentUserProfile)) {
+          const p = state.profileData || state.currentUserProfile;
+          state.editName = p.full_name || '';
+          state.editBio = p.bio || '';
+        }
+        render();
+      },
+      saveProfile: handleSaveProfile,
+      async manualRefresh() {
+        await loadInitialAppData(true);
+        if (state.activeTab === 'profile') await loadProfileTabData();
+      },
+      async logout() {
+        if (!confirm(`${t().logOut}?`)) return;
+        state.settingsOpen = false;
+        await sb.auth.signOut();
+      },
+    };
+
+    // --- INIT & REALTIME SUBSCRIPTIONS ---
+    async function boot() {
+      const { data: { session } } = await sb.auth.getSession();
+      state.session = session;
+      state.loading = false;
+      render();
+
+      if (session?.user) {
+        await loadInitialAppData(false);
+      }
+
+      sb.auth.onAuthStateChange(async (_event, nextSession) => {
+        const prevUserId = state.session?.user?.id;
+        state.session = nextSession;
+        render();
+
+        if (nextSession?.user && nextSession.user.id !== prevUserId) {
+          state.activeTab = 'home';
+          await loadInitialAppData(false);
+        } else if (!nextSession?.user) {
+          state.posts = [];
+          state.myPosts = [];
+          state.profileData = null;
+          render();
+        }
+      });
+
+      sb.channel('boom-web-realtime')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'posts' }, async () => {
+          if (state.session?.user) {
+            await fetchPostsPage(0, false);
+            render();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'likes' }, async () => {
+          if (state.session?.user) {
+            await fetchPostsPage(0, false);
+            render();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'comments' }, async () => {
+          if (state.session?.user) {
+            await fetchPostsPage(0, false);
+            if (state.activeCommentPost?.id) {
+              await fetchComments(state.activeCommentPost.id, true);
+            } else {
+              render();
+            }
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'post_ratings' }, async () => {
+          if (state.session?.user) {
+            await loadRatingsFromSupabase();
+            render();
+          }
+        })
+        .subscribe();
+    }
+
+    boot();
+  </script>
+</body>
+</html>
