@@ -1594,13 +1594,16 @@
       render();
 
       try {
-        await invokeBoomOtp({
-          action: 'send_code',
-          purpose: 'signup',
-          email,
-          username,
-          fullName: fullName || username,
-        });
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+await invokeBoomOtp({
+  action: 'send_code',
+  purpose: 'signup',
+  type: 'otp',
+  email,
+  otp,
+  username,
+  fullName: fullName || username,
+});
         state.otpStep = 'verify';
         state.otpCode = '';
         state.authNotice = `${t().otpSentInfo} ${email}`;
@@ -1667,11 +1670,16 @@
       render();
 
       try {
-        await invokeBoomOtp({
-          action: 'send_code',
-          purpose: 'recovery',
-          email,
-        });
+        const otp = String(Math.floor(100000 + Math.random() * 900000));
+state.pendingRecoveryOtp = otp;
+
+await invokeBoomOtp({
+  action: 'send_code',
+  purpose: 'recovery',
+  type: 'reset',
+  email,
+  otp,
+});
         state.otpStep = 'verify';
         state.otpCode = '';
         state.authNotice = `${t().otpSentInfo} ${email}`;
