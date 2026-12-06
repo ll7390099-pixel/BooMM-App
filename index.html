@@ -2911,6 +2911,7 @@ await invokeBoomOtp({
     }
 
     function render() {
+      const prevScrollY = window.scrollY;
       applyThemeClass();
       const root = document.getElementById('app');
       if (!root) return;
@@ -2966,6 +2967,9 @@ await invokeBoomOtp({
         </nav>
         ${renderModals()}
       `;
+        requestAnimationFrame(() => {
+    window.scrollTo(0, prevScrollY);
+  });
     }
 
     // --- EVENT BRIDGE ---
