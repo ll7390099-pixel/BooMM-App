@@ -1914,7 +1914,9 @@ await invokeBoomOtp({
       state.posts = toggleLikeInPostsList(state.posts, postId, userId);
       state.myPosts = toggleLikeInPostsList(state.myPosts, postId, userId);
       state.selectedUserPosts = toggleLikeInPostsList(state.selectedUserPosts, postId, userId);
-      render();
+          const y = window.scrollY;
+    render();
+    requestAnimationFrame(() => window.scrollTo(0, y));
 
       const { error } = alreadyLiked
         ? await sb.from('likes').delete().eq('post_id', postId).eq('user_id', userId)
@@ -1924,7 +1926,9 @@ await invokeBoomOtp({
         state.posts = toggleLikeInPostsList(state.posts, postId, userId);
         state.myPosts = toggleLikeInPostsList(state.myPosts, postId, userId);
         state.selectedUserPosts = toggleLikeInPostsList(state.selectedUserPosts, postId, userId);
-        render();
+              const y = window.scrollY;
+      render();
+      requestAnimationFrame(() => window.scrollTo(0, y));
       }
     }
 
